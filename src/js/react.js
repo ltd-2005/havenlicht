@@ -1,0 +1,70 @@
+// Letters that swell toward the pointer: weight, width and colour follow distance, eased so they settle like a focus pull.
+import { gsap } from 'gsap';
+import { finePointer, reduced, $$ } from './env.js';
+import { splitWords } from './split.js';
+
+const items = []; // { el, chars:[{s, cx, cy, p, t}], r }
+let px = -9999, py = -9999, running = false, lastMove = 0;
+
+function measure(it) {
+  const r = it.el.getBoundingClientRect();
+  it.ox = r.left; it.oy = r.top;
+  it.chars.forEach((c) => { const b = c.s.getBoundingClientRect(); c.cx = b.left + b.width / 2 - r.left; c.cy = b.top + b.height / 2 - r.top; });
+  it.radius = Math.max(140, parseFloat(getComputedStyle(it.el).fontSize) * 1.25);
+}
+
+function frame() {
+  let busy = false;
+  const now = performance.now();
+  const idle = now - lastMove > 1200;
+  for (const it of items) {
+    if (!it.visible) continue;
+    const r = it.el.getBoundingClientRect(); // one read per element per frame
+    for (const c of it.chars) {
+      let target = 0;
+      if (!idle || it.sweep) {
+        const dx = r.left + c.cx - px, dy = r.top + c.cy - py;
+        const d = Math.sqrt(dx * dx + dy * dy * 1.6);
+        const k = Math.max(0, 1 - d / it.radius);
+        target = k * k * (3 - 2 * k);
+      }
+      if (it.sweep) target = Math.max(target, it.sweepAt(c));
+      const next = c.p + (target - c.p) * 0.16;
+      if (Math.abs(next - c.p) > 0.002) { c.p = next; c.s.style.setProperty('--p', next.toFixed(3)); busy = true; }
+      else if (c.p !== target && Math.abs(target - c.p) <= 0.002) { c.p = target; c.s.style.setProperty('--p', target.toFixed(3)); }
+    }
+  }
+  if (busy || now - lastMove < 1500 || items.some((i) => i.sweep)) requestAnimationFrame(frame);
+  else running = false;
+}
+const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+
+// A wave that travels across the letters once, used on reveal and when the pointer rests (and on touch screens).
+export function sweep(el, dur = 1.6) {
+  const it = items.find((i) => i.el === el);
+  if (!it || reduced) return;
+  const w = it.el.getBoundingClientRect().width || 1;
+  const o = { x: -0.3 };
+  it.sweepAt = (c) => { const k = Math.max(0, 1 - Math.abs(c.cx / w - o.x) / 0.18); return k * k * (3 - 2 * k) * 0.85; };
+  it.sweep = true;
+  kick();
+  gsap.to(o, { x: 1.3, duration: dur, ease: 'sine.inOut', onComplete: () => { it.sweep = false; kick(); } });
+}
+
+export function initReact() {
+  $$('[data-react]').forEach((el) => {
+    splitWords(el, { chars: true });
+    if (reduced) return;
+    const it = { el, chars: $$('.rc', el).map((s) => ({ s, p: 0 })), visible: false };
+    items.push(it);
+  });
+  if (reduced || !items.length) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((i) => i.el === e.target); if (it) { it.visible = e.isIntersecting; if (e.isIntersecting) measure(it); } }));
+  items.forEach((it) => io.observe(it.el));
+  const remeasure = () => items.forEach((it) => it.visible && measure(it));
+  addEventListener('resize', remeasure, { passive: true });
+  if (finePointer) {
+    addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; lastMove = performance.now(); kick(); }, { passive: true });
+  }
+  return { remeasure };
+}

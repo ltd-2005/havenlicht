@@ -1,0 +1,96 @@
+// Declarative reveals: [data-split] heads, [data-r] blocks, [data-scrub] text, [data-parallax], [data-count].
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { reduced, lowPower, $$ } from './env.js';
+import { splitWords } from './split.js';
+import { sweep } from './react.js';
+
+const KINDS = {
+  rise: { from: { y: 46, autoAlpha: 0 }, to: { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out' } },
+  growUp: { from: { scaleY: 0, transformOrigin: '50% 100%' }, to: { scaleY: 1, duration: 1.2, ease: 'expo.out' } },
+  dropTilt: { from: { y: -90, rotation: () => gsap.utils.random(-12, 12), autoAlpha: 0 }, to: { y: 0, rotation: 0, autoAlpha: 1, duration: 1.3, ease: 'back.out(1.4)' } },
+};
+const CLIPS = {
+  clipUp: 'inset(100% 0% 0% 0%)',
+  clipL: 'inset(0% 100% 0% 0%)',
+  clipR: 'inset(0% 0% 0% 100%)',
+  growIn: 'inset(14% 14% 14% 14%)',
+};
+
+export function initReveals(root = document) {
+  // Heads: masked words rise in reading order, then a light sweep runs through the letters.
+  $$('[data-split]', root).forEach((el) => {
+    splitWords(el, { chars: el.hasAttribute('data-react') });
+    if (reduced) return;
+    const words = $$('.rw-in', el);
+    gsap.set(words, { yPercent: 115, rotate: 5 });
+    ScrollTrigger.create({
+      trigger: el, start: 'top 88%', once: true,
+      onEnter: () => {
+        gsap.to(words, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06 });
+        if (el.hasAttribute('data-react')) gsap.delayedCall(0.5, () => sweep(el));
+      },
+    });
+  });
+
+  // Blocks
+  $$('[data-r]', root).forEach((el) => {
+    const kind = el.dataset.r;
+    el.classList.add('r-ready');
+    if (reduced || kind === 'none') return;
+    const sibs = [...el.parentElement.children].filter((s) => s.hasAttribute('data-r'));
+    const delay = Math.min(sibs.indexOf(el), 5) * 0.09;
+    if (CLIPS[kind]) {
+      const ph = el.querySelector('.ph') || el;
+      gsap.set(el, { clipPath: CLIPS[kind] });
+      gsap.set(ph, { scale: 1.28, filter: lowPower ? 'none' : 'blur(10px)' });
+      ScrollTrigger.create({
+        trigger: el, start: 'top 90%', once: true,
+        onEnter: () => {
+          gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'power4.inOut', delay, clearProps: 'clipPath' });
+          gsap.to(ph, { scale: 1, filter: 'blur(0px)', duration: 1.7, ease: 'expo.out', delay, clearProps: 'transform,filter' });
+        },
+      });
+      return;
+    }
+    const k = KINDS[kind] || KINDS.rise;
+    gsap.set(el, k.from);
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(el, { ...k.to, delay, clearProps: kind === 'growUp' ? 'transform' : 'transform,opacity,visibility' }) });
+  });
+
+  // Scrub-lit text: words go from dim to full as the paragraph crosses the screen; photo pills grow as the light reaches them.
+  $$('[data-scrub]', root).forEach((el) => {
+    splitWords(el);
+    if (reduced) return;
+    const units = $$('.rw, .pill', el);
+    gsap.set(units, { opacity: 0.14 });
+    const pills = $$('.pill', el);
+    if (pills.length) gsap.set(pills, { scale: 0.2 });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 52%', scrub: 0.6 } });
+    units.forEach((u, i) => {
+      tl.to(u, { opacity: 1, duration: 1, ease: 'none' }, i * 0.5);
+      if (u.classList.contains('pill')) tl.to(u, { scale: 1, duration: 1.4, ease: 'back.out(1.7)' }, i * 0.5);
+    });
+  });
+
+  // Parallax drift, gentle on phones.
+  if (!reduced) {
+    $$('[data-parallax]', root).forEach((el) => {
+      const v = parseFloat(el.dataset.parallax) || 0.08;
+      const amt = innerWidth < 900 ? v * 0.5 : v;
+      gsap.fromTo(el, { yPercent: -amt * 100 }, { yPercent: amt * 100, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  }
+
+  // Count-ups keep their final text in the HTML; they only animate when motion is on.
+  $$('[data-count]', root).forEach((el) => {
+    const raw = el.textContent.trim();
+    const m = raw.match(/^([\d.,]+)(.*)$/);
+    if (!m || reduced) return;
+    const end = parseFloat(m[1].replace(/,/g, ''));
+    const dec = (m[1].split('.')[1] || '').length;
+    const o = { v: 0 };
+    el.textContent = (0).toFixed(dec) + m[2];
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(o, { v: end, duration: 1.8, ease: 'expo.out', onUpdate: () => { el.textContent = o.v.toFixed(dec) + m[2]; }, onComplete: () => { el.textContent = raw; } }) });
+  });
+}
