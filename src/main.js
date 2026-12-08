@@ -11,6 +11,7 @@ import { initHero, initFilmHero } from './js/hero.js';
 import { initNav } from './js/nav.js';
 import { initTransitions, lift } from './js/transitions.js';
 import * as S from './js/sections.js';
+import { runWelcome } from './js/welcome.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 history.scrollRestoration = 'manual';
@@ -21,6 +22,7 @@ async function boot() {
   initMagnetic();
   initFollow();
   initTransitions(smooth);
+  const welcome = runWelcome(smooth);
 
   // Fonts change every measurement, so splitting and pinning wait for them (never more than 2.5 s).
   await Promise.race([document.fonts.ready, wait(2500)]);
@@ -48,6 +50,7 @@ async function boot() {
 
   ScrollTrigger.refresh();
   if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) smooth.to(t); } else scrollTo(0, 0);
+  await welcome;
   lift(heroIntro);
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }

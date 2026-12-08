@@ -190,10 +190,18 @@ function page({ file, title, desc, current = '', body, bodyClass = '', style = '
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE_URL}img/og.jpg">
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
-<script>(function(d){d.classList.replace('no-js','js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('hl-cut'))d.classList.add('is-cut')}catch(e){}})(document.documentElement)</script>
+<script>(function(d){d.classList.replace('no-js','js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('hl-cut'))d.classList.add('is-cut')}catch(e){}if(!d.classList.contains('is-cut'))d.classList.add('is-welcome')})(document.documentElement)</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body class="${bodyClass}"${style ? ` style="${style}"` : ''} id="top">
+<div class="welcome" aria-hidden="true" data-welcome>
+  <div class="wl-sky"></div>
+  <div class="wl-top"><span class="wl-rec"><i></i>REC <b data-wl-tc>00:00:00:00</b></span><span class="wl-place">Maassilo, Rotterdam</span></div>
+  <div class="wl-leader"><span class="wl-sweep"></span><span class="wl-ring"></span><span class="wl-n" data-wl-n>4</span><span class="vf wl-vf"></span></div>
+  <p class="wl-line">Fifteen years of films <span class="soft">from the Maashaven</span></p>
+  <div class="wl-word"><span class="wl-in">${'Havenlicht'.split('').map((c) => `<span class="wl-ch">${c}</span>`).join('')}</span></div>
+  <div class="wl-bar"><i></i></div>
+</div>
 <div class="curtain" aria-hidden="true"><div class="curtain-in"><span class="curtain-rec mono"><i></i>REC</span><span class="curtain-title"></span><span class="curtain-tc mono">00:00:00:00</span></div></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="follow" aria-hidden="true"><span class="follow-label"></span></div>
