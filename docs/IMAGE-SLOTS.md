@@ -16,23 +16,25 @@ Two hero files are special: `hero-sky` (16:9 photo of a sky or building) replace
 | `laagwater-cover` | Laagwater: key still | 4:5 |
 | `wolkenveld-cover` | Wolkenveld: key still | 4:5 |
 | `de-nachtpont-cover` | De Nachtpont: key still | 4:5 |
-| `discipline-features` | Features: on set | 3:4 |
-| `discipline-documentary` | Documentary: on set | 3:4 |
-| `discipline-series` | Series: on set | 3:4 |
-| `discipline-commissions` | Commissions: on set | 3:4 |
-| `hire-stage-one` | Stage One | 4:3 |
-| `hire-the-grading-room` | The grading room | 4:3 |
-| `hire-camera-kit` | Camera kit | 4:3 |
-| `voice-1` | Portrait: Hester Wijnberg | 4:5 |
-| `voice-2` | Portrait: Anouk Brink | 4:5 |
-| `voice-3` | Portrait: Bram Otten | 4:5 |
+| `discipline-features` | Features: on set | 16:10 |
+| `discipline-documentary` | Documentary: on set | 16:10 |
+| `discipline-series` | Series: on set | 16:10 |
+| `discipline-commissions` | Commissions: on set | 16:10 |
+| `discipline-shorts` | Shorts: on set | 16:10 |
+| `voice-1` |  | 1:1 |
+| `voice-2` |  | 1:1 |
+| `voice-3` |  | 1:1 |
+| `voice-wide-1` | Hester Wijnberg at a screening | 4:5 |
+| `voice-wide-2` | Anouk Brink at a screening | 4:5 |
+| `voice-wide-3` | Bram Otten at a screening | 4:5 |
+| `hero-polaroid` | De Nachtpont: the ferry | 4:5 |
 | `pill-harbour` | Harbour | 2:1 |
 | `pill-river` | River | 2:1 |
 | `pill-sky` | Sky | 2:1 |
 | `statement-1` | Maren on the deck of the Hendrika, 2009 | 4:5 |
+| `statement-3` | Harbour cranes at dawn | 4:5 |
 | `statement-2` | The silo from the water | 1:1 |
 | `de-nachtpont-wide` | De Nachtpont: the ferry under fireworks | 16:9 |
-| `cta-home` | Crew on the Maashaven quay at dawn | 16:9 |
 | `showreel` | Showreel 2026, 2 min 10 sec | 16:9 |
 | `cta-work` | Stage One, lit for a night scene | 16:9 |
 | `zoutwater-still-1` | Zoutwater: opening scene | 16:9 |
@@ -118,6 +120,9 @@ Two hero files are special: `hero-sky` (16:9 photo of a sky or building) replace
 | `process-develop` | Develop: in the studio | 4:3 |
 | `process-shoot` | Shoot: in the studio | 4:3 |
 | `process-finish` | Finish: in the studio | 4:3 |
+| `hire-stage-one` | Stage One | 16:9 |
+| `hire-the-grading-room` | The grading room | 16:9 |
+| `hire-camera-kit` | Camera kit | 16:9 |
 | `studio-silo` | The Maassilo from across the water | 21:9 |
 | `cta-studio` | View from the sixth floor over the Maashaven | 16:9 |
 | `map-maashaven` | Map: the Maassilo on the Maashaven | 21:9 |

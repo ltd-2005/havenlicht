@@ -35,6 +35,7 @@ async function boot() {
   S.initAccordions();
   S.initMarquee();
   S.initQuotes();
+  S.initFit();
   S.initHoverList();
   S.initWork();
   S.initMilestones();

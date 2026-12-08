@@ -80,13 +80,13 @@ export function initGrow() {
   const stage = $('.grow-stage', sec), frame = $('[data-grow-frame]', sec), cap = $('[data-grow-cap]', sec);
   const words = $$('.grow-word', sec);
   if (reduced) {
-    gsap.set(frame, { clipPath: 'inset(0% 0% 0% 0%)' }); gsap.set('.grow-shade', { opacity: 1 }); gsap.set(words, { autoAlpha: 0 });
+    gsap.set(frame, { clipPath: 'inset(7% 4% 7% 4% round 14px)' }); gsap.set('.grow-shade', { opacity: 1 }); gsap.set(words, { autoAlpha: 0 });
     return;
   }
   gsap.set(cap, { autoAlpha: 0, y: 40 });
   const mobile = innerWidth < 901;
   gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: mobile ? '+=140%' : '+=220%', pin: true, scrub: 0.8, anticipatePin: 1 } })
-    .fromTo(frame, { clipPath: mobile ? 'inset(30% 20% 30% 20%)' : 'inset(32% 38% 32% 38%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.in', duration: 1 }, 0)
+    .fromTo(frame, { clipPath: mobile ? 'inset(30% 20% 30% 20% round 14px)' : 'inset(34% 39% 34% 39% round 14px)' }, { clipPath: mobile ? 'inset(6% 4% 6% 4% round 14px)' : 'inset(7% 4% 7% 4% round 14px)', ease: 'power2.in', duration: 1 }, 0)
     .fromTo('.grow-img', { scale: 1.3 }, { scale: 1, ease: 'none', duration: 1 }, 0)
     .to(words[0], { xPercent: -60, autoAlpha: 0, ease: 'power2.in', duration: 0.7 }, 0)
     .to(words[1], { xPercent: 60, autoAlpha: 0, ease: 'power2.in', duration: 0.7 }, 0)
@@ -150,27 +150,45 @@ export function initMarquee() {
 export function initQuotes() {
   const sec = $('[data-quotes]');
   if (!sec) return;
-  const qs = $$('[data-quote]', sec), imgs = $$('[data-quote-img]', sec), n = $('[data-quote-n]', sec);
+  // two quotes on show at a time: slot a (left, low) and slot b (right, high); arrows advance by one
+  const qs = $$('[data-quote]', sec), imgs = $$('[data-quote-img]', sec);
   let i = 0;
+  const place = () => qs.forEach((q, k) => { q.classList.toggle('is-a', k === i); q.classList.toggle('is-b', k === (i + 1) % qs.length); });
+  place();
+  const shown = () => qs.filter((q) => q.classList.contains('is-a') || q.classList.contains('is-b'));
   const show = (j, d) => {
-    if (j === i) return;
-    const a = qs[i], b = qs[j];
-    if (!reduced) {
-      gsap.to(a.querySelector('blockquote'), { y: -30 * d, autoAlpha: 0, duration: 0.45, ease: 'power2.in', onComplete: () => { a.classList.remove('is-on'); gsap.set(a.querySelector('blockquote'), { clearProps: 'all' }); } });
-      gsap.fromTo(b.querySelector('blockquote'), { y: 40 * d, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, delay: 0.4, ease: 'expo.out', onStart: () => b.classList.add('is-on') });
-      gsap.fromTo(b.querySelector('figcaption'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, delay: 0.6 });
-      imgs[i].classList.remove('is-on'); imgs[j].classList.add('is-on');
-      gsap.fromTo(imgs[j], { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power4.inOut' });
-      gsap.fromTo(imgs[j].querySelector('.ph'), { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' });
-      gsap.fromTo($('.voices-img', sec), { rotation: 0 }, { rotation: d * 2, duration: 1.2, ease: 'elastic.out(1,.5)' });
-    } else {
-      a.classList.remove('is-on'); b.classList.add('is-on'); imgs[i].classList.remove('is-on'); imgs[j].classList.add('is-on');
-    }
+    const old = imgs[i];
     i = j;
-    n.textContent = `${i + 1} of ${qs.length}`;
+    if (reduced) { place(); imgs.forEach((m, k) => m.classList.toggle('is-on', k === i)); return; }
+    const vis = shown();
+    gsap.to(vis, { y: -24 * d, autoAlpha: 0, duration: 0.4, ease: 'power2.in', stagger: 0.05, onComplete: () => {
+      gsap.set(vis, { clearProps: 'all' });
+      place();
+      gsap.fromTo(shown(), { y: 36 * d, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.09, ease: 'expo.out' });
+    } });
+    old.classList.remove('is-on'); imgs[i].classList.add('is-on');
+    gsap.fromTo(imgs[i], { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power4.inOut' });
+    gsap.fromTo(imgs[i].querySelector('.ph'), { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' });
   };
   $('[data-quote-next]', sec).addEventListener('click', () => show((i + 1) % qs.length, 1));
   $('[data-quote-prev]', sec).addEventListener('click', () => show((i - 1 + qs.length) % qs.length, -1));
+}
+
+// ---------- home: discipline list swaps a picture and a line of text on hover or focus ----------
+export function initFit() {
+  const sec = $('[data-fit-sec]');
+  if (!sec) return;
+  const rows = $$('.fit-row', sec), imgs = $$('[data-fit-img]', sec), texts = $$('[data-fit-text]', sec);
+  let cur = 0;
+  const on = (k) => {
+    if (k === cur) return;
+    cur = k;
+    rows.forEach((r, m) => r.classList.toggle('is-on', m === k));
+    texts.forEach((t, m) => t.classList.toggle('is-on', m === k));
+    imgs.forEach((im, m) => im.classList.toggle('is-on', m === k));
+    imgs[k].parentNode.appendChild(imgs[k]);
+  };
+  rows.forEach((r, k) => { r.addEventListener('pointerenter', () => on(k)); r.addEventListener('focus', () => on(k)); });
 }
 
 // ---------- floating preview that trails the pointer over a list ----------
@@ -225,6 +243,11 @@ export function initWork() {
     flip(() => { grid.classList.toggle('is-list', list); grid.dataset.float = list ? 'on' : 'off'; });
   }));
   grid.dataset.float = 'off';
+  // a link such as work.html#documentary arrives with that filter already chosen
+  const map = { features: 'Feature', documentary: 'Documentary', series: 'Series', commissions: 'Commission', shorts: 'Short' };
+  const pre = map[location.hash.slice(1).toLowerCase()];
+  const chip = pre && $(`[data-filter="${pre}"]`);
+  if (chip) chip.click();
   floatPreview(grid, $('[data-wk-float]'), cards, (c) => $('.ph', c));
 }
 

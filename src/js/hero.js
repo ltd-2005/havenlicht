@@ -1,4 +1,4 @@
-// Home hero: layered sky, title, skyline and camera that move with the pointer at different depths,
+// Home hero: layered sky, title, faint wordmark and camera that move with the pointer at different depths,
 // a live camera HUD (timecode, T-stop from pointer x, focus distance from pointer y) and a load-in sequence.
 import { gsap } from 'gsap';
 import { finePointer, reduced, $, $$, timecode } from './env.js';
@@ -41,8 +41,9 @@ export function initHero() {
       .to('.hero-title', { yPercent: 38, ease: 'none' }, 0)
       .to(cam, { yPercent: -28, ease: 'none' }, 0)
       .to('.hero-sky', { yPercent: 10, ease: 'none' }, 0)
-      .to('.hero-city', { yPercent: -8, ease: 'none' }, 0)
-      .to('.hero-copy, .hud', { autoAlpha: 0, ease: 'none', duration: 0.5 }, 0);
+      .to('.hero-wm', { yPercent: -30, ease: 'none' }, 0)
+      .to('.hero-polaroid', { yPercent: -60, rotation: -16, ease: 'none' }, 0)
+      .to('.hero-side, .hero-rec, .hud-cross', { autoAlpha: 0, ease: 'none', duration: 0.5 }, 0);
   }
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
@@ -62,11 +63,13 @@ export function initHero() {
     tl.from('.hero-sky', { scale: 1.18, duration: 2.4 }, 0)
       .from('.hero-clouds', { autoAlpha: 0, scale: 1.1, duration: 2.2, stagger: 0.2 }, 0)
       .from(chars, { yPercent: 110, rotate: 6, autoAlpha: 0, duration: 1.3, stagger: 0.05 }, 0.15)
-      .from('.hero-city', { yPercent: 40, duration: 1.6 }, 0.3)
+      .from('.hero-lines i:first-child', { scaleX: 0, duration: 1.6, ease: 'power4.inOut' }, 0.1)
+      .from('.hero-lines i:not(:first-child)', { scaleY: 0, duration: 1.6, ease: 'power4.inOut', stagger: 0.1 }, 0.25)
+      .from('.hero-wm', { yPercent: 40, autoAlpha: 0, duration: 2 }, 0.3)
       .from(cam, { xPercent: 45, yPercent: 10, rotation: -9, autoAlpha: 0, duration: 1.8 }, 0.45)
       .to('[data-hero-in]', { opacity: 1, duration: 1, stagger: 0.12 }, 0.9)
       .from('[data-hero-in]', { y: 30, duration: 1.2, stagger: 0.12 }, 0.9)
-      .from('.hud > *', { autoAlpha: 0, scale: 1.3, duration: 0.9, stagger: 0.04 }, 0.6)
+      .from('.hero-polaroid', { yPercent: 60, rotation: 14, duration: 1.6, ease: 'back.out(1.4)' }, 1)
       .add(() => sweep(title, 1.8), 1.4);
     return tl;
   };
