@@ -252,15 +252,70 @@ export function initWork() {
 }
 
 // ---------- film page: milestones line, lightbox ----------
-export function initMilestones() {
-  const m = $('[data-mile]');
-  if (!m) return;
-  const fill = $('[data-mile-fill]', m), items = $$('.mile-i', m);
-  if (reduced) { gsap.set(fill, { scaleY: 1 }); items.forEach((i) => i.classList.add('is-lit')); return; }
-  gsap.to(fill, {
-    scaleY: 1, ease: 'none',
-    scrollTrigger: { trigger: m, start: 'top 72%', end: 'bottom 55%', scrub: 0.5, onUpdate: (s) => items.forEach((it, k) => it.classList.toggle('is-lit', s.progress >= k / Math.max(1, items.length - 1) - 0.02)) },
+export function initMilestones() { /* milestones now reveal through data-r */ }
+
+// ---------- film page: sticky section nav with scroll spy and a reading-progress line ----------
+export function initSubnav(smooth) {
+  const nav = $('[data-subnav]');
+  if (!nav) return;
+  const links = $$('a', nav), fill = $('[data-subnav-fill]', nav);
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    e.preventDefault();
+    if (smooth.lenis) smooth.lenis.scrollTo(t, { offset: -70, duration: 1.2, easing: (x) => 1 - Math.pow(1 - x, 4) });
+    else t.scrollIntoView();
+  }));
+  const sheet = nav.parentElement;
+  ScrollTrigger.create({ trigger: sheet, start: 'top top', end: 'bottom bottom', onUpdate: (s) => gsap.set(fill, { scaleX: s.progress }) });
+  links.forEach((a) => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    ScrollTrigger.create({ trigger: t, start: 'top 40%', end: 'bottom 40%', onToggle: (s) => { if (s.isActive) links.forEach((l) => l.classList.toggle('is-on', l === a)); } });
   });
+}
+
+// ---------- film page: stills carousel (arrows, keys, drag) ----------
+export function initCarousel() {
+  const c = $('[data-carousel]');
+  if (!c) return;
+  const view = $('[data-cr-view]', c), track = $('[data-cr-track]', c), slides = $$('.cr-slide', c), n = $('[data-cr-n]', c);
+  let i = 0, x = 0;
+  const max = () => Math.max(0, track.scrollWidth - view.clientWidth + parseFloat(getComputedStyle(view).paddingLeft) * 2);
+  const xTo = reduced ? (v) => gsap.set(track, { x: v }) : gsap.quickTo(track, 'x', { duration: 1, ease: 'expo.out' });
+  const pad = (v) => String(v).padStart(2, '0');
+  const go = (j) => {
+    i = Math.max(0, Math.min(slides.length - 1, j));
+    x = -Math.min(slides[i].offsetLeft, max());
+    xTo(x);
+    slides.forEach((s, k) => { s.classList.toggle('is-on', k === i); s.classList.toggle('is-near', k > i && slides[k].offsetLeft + x < view.clientWidth); });
+    n.textContent = `${pad(i + 1)} / ${pad(slides.length)}`;
+  };
+  $('[data-cr-next]', c).addEventListener('click', () => go(i + 1));
+  $('[data-cr-prev]', c).addEventListener('click', () => go(i - 1));
+  c.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
+  // drag: follow the pointer, then settle on the nearest slide
+  let down = null, moved = false;
+  view.addEventListener('pointerdown', (e) => { down = { x: e.clientX, start: x }; moved = false; });
+  addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    if (Math.abs(dx) > 6) moved = true;
+    if (moved) gsap.set(track, { x: Math.max(-max() - 80, Math.min(80, down.start + dx)) });
+  }, { passive: true });
+  addEventListener('pointerup', () => {
+    if (!down) return;
+    if (moved) {
+      const cur = gsap.getProperty(track, 'x');
+      let best = 0, d = Infinity;
+      slides.forEach((s, k) => { const dd = Math.abs(-s.offsetLeft - cur); if (dd < d) { d = dd; best = k; } });
+      go(best);
+    }
+    down = null;
+  });
+  view.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  addEventListener('resize', () => go(i));
+  go(0);
 }
 
 function modal(box, { onOpen, onClose }, smooth) {

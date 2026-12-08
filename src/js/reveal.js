@@ -6,9 +6,9 @@ import { splitWords } from './split.js';
 import { sweep } from './react.js';
 
 const KINDS = {
-  rise: { from: { y: 46, autoAlpha: 0 }, to: { y: 0, autoAlpha: 1, duration: 1.1, ease: 'expo.out' } },
+  rise: { from: { y: 32, autoAlpha: 0 }, to: { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' } },
   growUp: { from: { scaleY: 0, transformOrigin: '50% 100%' }, to: { scaleY: 1, duration: 1.2, ease: 'expo.out' } },
-  dropTilt: { from: { y: -90, rotation: () => gsap.utils.random(-12, 12), autoAlpha: 0 }, to: { y: 0, rotation: 0, autoAlpha: 1, duration: 1.3, ease: 'back.out(1.4)' } },
+  dropTilt: { from: { y: 32, autoAlpha: 0 }, to: { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' } },
 };
 const CLIPS = {
   clipUp: 'inset(100% 0% 0% 0%)',
@@ -23,11 +23,11 @@ export function initReveals(root = document) {
     splitWords(el, { chars: el.hasAttribute('data-react') });
     if (reduced) return;
     const words = $$('.rw-in', el);
-    gsap.set(words, { yPercent: 115, rotate: 5 });
+    gsap.set(words, { yPercent: 110 });
     ScrollTrigger.create({
       trigger: el, start: 'top 88%', once: true,
       onEnter: () => {
-        gsap.to(words, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.06 });
+        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04 });
         if (el.hasAttribute('data-react')) gsap.delayedCall(0.5, () => sweep(el));
       },
     });
@@ -43,12 +43,12 @@ export function initReveals(root = document) {
     if (CLIPS[kind]) {
       const ph = el.querySelector('.ph') || el;
       gsap.set(el, { clipPath: CLIPS[kind] });
-      gsap.set(ph, { scale: 1.28, filter: lowPower ? 'none' : 'blur(10px)' });
+      gsap.set(ph, { scale: 1.18 });
       ScrollTrigger.create({
         trigger: el, start: 'top 90%', once: true,
         onEnter: () => {
-          gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.25, ease: 'power4.inOut', delay, clearProps: 'clipPath' });
-          gsap.to(ph, { scale: 1, filter: 'blur(0px)', duration: 1.7, ease: 'expo.out', delay, clearProps: 'transform,filter' });
+          gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out', delay, clearProps: 'clipPath' });
+          gsap.to(ph, { scale: 1, duration: 1.5, ease: 'expo.out', delay, clearProps: 'transform' });
         },
       });
       return;
@@ -56,6 +56,26 @@ export function initReveals(root = document) {
     const k = KINDS[kind] || KINDS.rise;
     gsap.set(el, k.from);
     ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(el, { ...k.to, delay, clearProps: kind === 'growUp' ? 'transform' : 'transform,opacity,visibility' }) });
+  });
+
+  // Paragraph lines: words are grouped by the line they sit on and each line rises out of its own mask.
+  $$('[data-lines]', root).forEach((el) => {
+    splitWords(el);
+    el.classList.add('is-lines');
+    if (reduced) return;
+    const words = $$('.rw-in', el);
+    gsap.set(words, { yPercent: 105 });
+    ScrollTrigger.create({
+      trigger: el, start: 'top 90%', once: true,
+      onEnter: () => {
+        let line = -1, top = null;
+        words.forEach((w) => {
+          const t = Math.round(w.parentElement.offsetTop);
+          if (t !== top) { top = t; line += 1; }
+          gsap.to(w, { yPercent: 0, duration: 1, ease: 'expo.out', delay: Math.min(line, 8) * 0.07, clearProps: 'transform' });
+        });
+      },
+    });
   });
 
   // Scrub-lit text: words go from dim to full as the paragraph crosses the screen; photo pills grow as the light reaches them.

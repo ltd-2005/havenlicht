@@ -310,7 +310,7 @@ function home() {
       <a class="round round-sky" href="studio.html" aria-label="About the studio">${I.right}</a>
       <p>Nine people on the sixth floor of a grain silo, making one feature at a time.</p>
     </div>
-    <p class="story-right" data-r="rise">Every film is shot where its story happens, and finished in the same building we start it in.</p>
+    <p class="story-right" data-lines>Every film is shot where its story happens, and finished in the same building we start it in.</p>
   </div>
 </section>
 
@@ -400,7 +400,7 @@ function work() {
 <section class="pagehead" data-theme="light">
   <div class="wrap">
     <h1 class="head head-xxl" data-react data-split>The eight ${soft('films')}</h1>
-    <p class="lead pagehead-lead" data-r="rise">Fifteen years, eight films we would show anyone. Each page tells how it started, how it was shot, and what happened after.</p>
+    <p class="lead pagehead-lead" data-lines>Fifteen years, eight films we would show anyone. Each page tells how it started, how it was shot, and what happened after.</p>
     <div class="wk-tools" data-r="rise">
       <div class="chips" role="group" aria-label="Filter by kind">
         ${kinds.map((x, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" type="button" aria-pressed="${i === 0}" data-filter="${x}">${x}<span class="chip-n mono">${x === 'All' ? films.length : films.filter((f) => f.kind === x).length}</span></button>`).join('')}
@@ -424,16 +424,33 @@ ${ctaBand('cta-work', 'Stage One, lit for a night scene', ['#4b5560', '#15191e']
 
 // ---------- FILM PAGES ----------
 function film(f, i) {
-  const next = films[(i + 1) % films.length];
+  const next = films[(i + 1) % films.length], next2 = films[(i + 2) % films.length];
+  const hashOf = { Feature: 'features', Documentary: 'documentary', Series: 'series', Commission: 'commissions', Short: 'shorts' };
   const stills = [
-    ['still-1', 'Still: opening scene', '16/9', 'w8'],
-    ['still-2', 'Still: close-up', '4/5', 'w4 down'],
-    ['still-3', 'Still: the location', '4/3', 'w5'],
-    ['still-4', 'Still: wide', '21/9', 'w7 down'],
-    ['still-5', 'Still: night', '1/1', 'w4'],
-    ['still-6', 'Still: final shot', '3/2', 'w8 down'],
-  ].map(([s, l, r, cls], j) => `
-      <li class="st ${cls}"><button class="st-btn" type="button" data-lightbox="${j}" data-cursor="View" aria-label="Open ${l.toLowerCase()} full screen">${media(`${f.slug}-${s}`, `${f.title}: ${l.replace('Still: ', '')}`, j % 2 ? [f.tints[1], f.tints[0]] : f.tints, r, { r: ['clipUp', 'clipL', 'growIn', 'clipR', 'clipUp', 'growIn'][j] })}</button></li>`).join('');
+    ['still-1', 'Opening scene', '16/10'], ['still-2', 'Close-up', '4/5'], ['still-3', 'The location', '4/3'],
+    ['still-4', 'Wide', '16/9'], ['still-5', 'Night', '4/5'], ['still-6', 'Final shot', '3/2'],
+  ];
+  const slides = stills.map(([s, l, r], j) => `
+        <li class="cr-slide" style="--ar:${r}"><button class="st-btn" type="button" data-lightbox="${j}" data-cursor="View" aria-label="Open ${l.toLowerCase()} full screen">${ph(`${f.slug}-${s}`, `${f.title}: ${l}`, j % 2 ? [f.tints[1], f.tints[0]] : f.tints, r)}<span class="vf" aria-hidden="true"></span></button><p class="cr-cap"><span>${String(j + 1).padStart(2, '0')}</span> ${l}</p></li>`).join('');
+  const figures = [
+    ...f.after.facts.map((x) => ({ n: x.n, l: x.label })),
+    { n: f.runtime, l: 'Running time' },
+    { n: String(f.year), l: 'Year of release' },
+    { n: String(f.credits.length), l: 'Names in the credits' },
+  ];
+  const sec = (id, title, inner, cls = '') => `
+<section class="sc ${cls}" id="${id}" data-theme="light" data-spy>
+  <div class="wrap sc-grid">
+    <h2 class="sc-h" data-split>${title}</h2>
+    <div class="sc-body">${inner}</div>
+  </div>
+</section>`;
+  const related = [next, next2].map((x) => `
+      <li><a class="rel-card" href="${filmHref(x)}">
+        <span class="media rel-img" data-r="clipUp">${ph(`${x.slug}-cover`, `${x.title}: key still`, x.tints, '3/2')}<span class="vf" aria-hidden="true"></span></span>
+        <span class="rel-meta"><span class="rel-t">${x.title}</span><span class="rel-y">${x.year}</span></span>
+        <span class="rel-go">View the film ${I.arrow}</span>
+      </a></li>`).join('');
 
   const body = `
 <section class="fh" data-theme="dark" data-film-hero>
@@ -441,100 +458,106 @@ function film(f, i) {
   <div class="fh-scrim" aria-hidden="true"></div>
   <div class="fh-copy wrap">
     <h1 class="fh-title" data-react="hero" data-split>${f.title}</h1>
-    <p class="fh-en" data-hero-in>${f.en}</p>
+    <div class="fh-row" data-hero-in>
+      <p class="fh-en">${f.en} ${soft(`${f.kind}, ${f.year}`)}</p>
+      <ul class="fh-tags">
+        <li><a class="chip chip-light" href="{{R}}work.html#${hashOf[f.kind]}">${f.kind}</a></li>
+        <li><a class="chip chip-light" href="{{R}}work.html">All eight films</a></li>
+      </ul>
+    </div>
   </div>
-  <dl class="fh-meta wrap mono" data-hero-in>
-    <div><dt>${f.kind}</dt><dd>${f.year}</dd></div>
-    <div><dt>Director</dt><dd>${f.director}</dd></div>
-    <div><dt>Runtime</dt><dd>${f.runtime}</dd></div>
-    <div><dt>Frame</dt><dd>${f.aspect}</dd></div>
-    <div><dt>Shot on</dt><dd>${f.format}</dd></div>
-  </dl>
 </section>
 
 <div class="sheet">
-<section class="fstory" data-theme="light">
-  <div class="wrap fstory-grid">
-    <h2 class="head head-l sec-h" data-react data-split>The story</h2>
-    <p class="fstory-log" data-scrub>${f.logline}</p>
-    <div class="fstory-body" data-r="rise">${f.story.map((p) => `<p>${p}</p>`).join('')}</div>
-    <div class="fstory-img" data-tilt>${media(`${f.slug}-still-story`, `${f.title}: the main character`, f.tints, '4/5', { r: 'dropTilt' })}</div>
+<nav class="subnav" aria-label="On this page" data-subnav>
+  <div class="wrap subnav-in">
+    <span class="subnav-t">${f.title}</span>
+    <ul>${['Story', 'Before', 'Style', 'After', 'Figures', 'Credits'].map((x) => `<li><a href="#${x.toLowerCase()}">${x}</a></li>`).join('')}</ul>
+    <i class="subnav-bar" aria-hidden="true"><i data-subnav-fill></i></i>
+  </div>
+</nav>
+
+<section class="intro" data-theme="light">
+  <div class="wrap intro-grid">
+    <dl class="intro-dl">
+      <div data-r="rise"><dt>Director</dt><dd>${f.director}</dd></div>
+      <div data-r="rise"><dt>Running time</dt><dd>${f.runtime}</dd></div>
+      <div data-r="rise"><dt>Frame</dt><dd>${f.aspect}</dd></div>
+      <div data-r="rise"><dt>Shot on</dt><dd>${f.format}</dd></div>
+    </dl>
+    <p class="intro-lead" data-lines>${f.logline}</p>
   </div>
 </section>
+${sec('story', 'The story', f.story.map((p) => `<p data-lines>${p}</p>`).join(''))}
 
-<section class="fbefore" data-theme="light">
-  <div class="wrap fbefore-grid">
-    <div class="fbefore-copy">
-      <h2 class="head head-l sec-h" data-react data-split>Before</h2>
-      <p class="fsec-lead" data-r="rise">${k(f.before.lead)}</p>
-      <p data-r="rise">${f.before.text}</p>
-    </div>
-    <ol class="mile" data-mile>
-      ${f.before.milestones.map((m) => `<li class="mile-i"><span class="mile-d mono">${m.date}</span><span class="mile-t">${m.text}</span></li>`).join('')}
-      <i class="mile-line" aria-hidden="true"><i data-mile-fill></i></i>
-    </ol>
-    <div class="snaps">
-      <div class="snap s1" data-r="dropTilt" data-tilt>${ph(`${f.slug}-bts-1`, `${f.title}: behind the scenes`, [f.tints[1], f.tints[0]], '4/5')}<span class="snap-cap mono">Development</span></div>
-      <div class="snap s2" data-r="dropTilt" data-tilt>${ph(`${f.slug}-bts-2`, `${f.title}: on set`, f.tints, '1/1')}<span class="snap-cap mono">On set</span></div>
-    </div>
+<section class="gal" data-theme="light">
+  <div class="wrap gal-grid">
+    <div class="gal-a media" data-r="clipUp">${ph(`${f.slug}-still-story`, `${f.title}: the main character`, f.tints, '16/9')}</div>
+    <div class="gal-b media" data-r="clipUp">${ph(`${f.slug}-bts-1`, `${f.title}: behind the scenes`, [f.tints[1], f.tints[0]], '4/5')}</div>
+    <div class="gal-c media" data-r="clipUp">${ph(`${f.slug}-bts-2`, `${f.title}: on set`, f.tints, '4/3')}</div>
   </div>
 </section>
+${sec('before', 'Before', `
+      <p class="sc-lead" data-lines>${k(f.before.lead)}</p>
+      <p data-lines>${f.before.text}</p>
+      <ol class="mile" data-mile>
+        ${f.before.milestones.map((m) => `<li class="mile-i" data-r="rise"><span class="mile-d">${m.date}</span><span class="mile-t">${m.text}</span></li>`).join('')}
+      </ol>`)}
 
-<section class="fstyle" data-theme="light">
+<section class="cr" data-theme="light" data-carousel>
+  <div class="wrap cr-head">
+    <h2 class="sc-h" data-split>Stills</h2>
+    <div class="cr-ctrl">
+      <span class="cr-n" data-cr-n>01 / 06</span>
+      <button class="round" type="button" data-cr-prev aria-label="Previous still">${I.left}</button>
+      <button class="round round-sky" type="button" data-cr-next aria-label="Next still">${I.right}</button>
+    </div>
+  </div>
+  <div class="cr-view" data-cr-view>
+    <ul class="cr-track" data-cr-track>${slides}
+    </ul>
+  </div>
+</section>
+${sec('style', 'The style', `
+      <p class="sc-lead" data-lines>${k(f.style.lead)}</p>
+      <p data-lines>${f.style.text}</p>
+      <dl class="specs">${f.style.specs.map((s) => `<div class="spec" data-r="rise"><dt>${s.k}</dt><dd>${s.v}</dd></div>`).join('')}</dl>
+      <ul class="swatches" aria-label="Colour palette">${f.style.palette.map((c) => `<li class="sw" style="--c:${c}" data-r="growUp"><span class="sw-hex">${c.toUpperCase()}</span></li>`).join('')}</ul>`)}
+
+<section class="pq" data-theme="light">
+  <figure class="wrap pq-in">
+    <blockquote><p data-lines>${f.after.quote.text}</p></blockquote>
+    <figcaption data-r="rise"><span>${f.after.quote.by}</span> ${soft(f.after.quote.role)}</figcaption>
+  </figure>
+</section>
+${sec('after', 'After', `
+      <p class="sc-lead" data-lines>${k(f.after.lead)}</p>
+      <p data-lines>${f.after.text}</p>`)}
+
+<section class="fig" id="figures" data-theme="light" data-spy>
   <div class="wrap">
-    <h2 class="head head-l sec-h" data-react data-split>The style</h2>
-    <p class="fsec-lead fstyle-lead" data-r="rise">${k(f.style.lead)}</p>
-    <div class="fstyle-grid">
-      <p class="fstyle-text" data-r="rise">${f.style.text}</p>
-      <ul class="swatches" aria-label="Colour palette">
-        ${f.style.palette.map((c) => `<li class="sw" style="--c:${c}" data-r="growUp"><span class="sw-hex mono">${c.toUpperCase()}</span></li>`).join('')}
-      </ul>
-      <dl class="specs">
-        ${f.style.specs.map((s) => `<div class="spec" data-r="rise" data-tilt><dt class="mono">${s.k}</dt><dd>${s.v}</dd></div>`).join('')}
-      </dl>
-    </div>
-    <ul class="stills">${stills}
+    <h2 class="sc-h" data-split>Facts and figures</h2>
+    <ul class="fig-grid">
+      ${figures.map((x) => `<li class="fig-i" data-r="rise"><span class="fig-n" data-count>${x.n}</span><span class="fig-l">${x.l}</span></li>`).join('')}
     </ul>
   </div>
 </section>
 
-<section class="fafter" data-theme="light">
-  <div class="wrap">
-    <h2 class="head head-l sec-h" data-react data-split>After</h2>
-    <div class="fafter-grid">
-      <div>
-        <p class="fsec-lead" data-r="rise">${k(f.after.lead)}</p>
-        <p data-r="rise">${f.after.text}</p>
-      </div>
-      <ul class="facts">
-        ${f.after.facts.map((x) => `<li class="fact" data-r="rise"><span class="fact-n" data-count>${x.n}</span><span class="fact-l">${x.label}</span></li>`).join('')}
-      </ul>
-    </div>
-    <figure class="fquote" data-r="rise">
-      <blockquote><p>${f.after.quote.text}</p></blockquote>
-      <figcaption><span>${f.after.quote.by}</span><span class="mono">${f.after.quote.role}</span></figcaption>
-    </figure>
-    <div class="credits" data-acc="single">
-      <div class="acc-panel" data-acc-panel>
-        <button class="acc-head" type="button" aria-expanded="false" aria-controls="credits-${f.slug}"><span class="acc-title">Credits</span><span class="acc-plus">${I.plus}</span></button>
-        <div class="acc-body" id="credits-${f.slug}"><div class="acc-inner">
-          <dl class="credits-list">${f.credits.map((c) => `<div><dt class="mono">${c.role}</dt><dd>${c.name}</dd></div>`).join('')}</dl>
-        </div></div>
-      </div>
-    </div>
+<section class="sc cred" id="credits" data-theme="light" data-spy>
+  <div class="wrap sc-grid">
+    <h2 class="sc-h" data-split>Credits</h2>
+    <dl class="cred-list sc-body">${f.credits.map((c) => `<div data-r="rise"><dt>${c.role}</dt><dd>${c.name}</dd></div>`).join('')}</dl>
   </div>
 </section>
 
-<section class="fnext" data-theme="dark">
-  <a class="fnext-link" href="${filmHref(next)}" data-cursor="Next">
-    <span class="fnext-img" aria-hidden="true">${ph(`${next.slug}-cover`, `${next.title}: key still`, next.tints, '16/9')}</span>
-    <span class="fnext-scrim" aria-hidden="true"></span>
-    <span class="fnext-copy wrap">
-      <span class="fnext-title" data-react>${next.title}</span>
-      <span class="mono">Next film / ${next.en} / ${next.year}</span>
-    </span>
-  </a>
+<section class="rel" data-theme="light">
+  <div class="wrap">
+    <h2 class="sc-h" data-split>More films</h2>
+    <ul class="rel-grid">${related}
+    </ul>
+  </div>
 </section>
+${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66'], `Your film ${soft('could be next.')}`, 'We take on one new feature a year and a handful of documentaries. Tell us what you are working on.')}
 </div>
 
 <div class="lightbox" data-lb hidden>
@@ -544,7 +567,7 @@ function film(f, i) {
     <button class="round lb-x" type="button" data-lb-close aria-label="Close">${I.x}</button>
     <button class="round lb-prev" type="button" data-lb-prev aria-label="Previous still">${I.left}</button>
     <button class="round lb-next" type="button" data-lb-next aria-label="Next still">${I.right}</button>
-    <p class="lb-n mono" data-lb-n></p>
+    <p class="lb-n" data-lb-n></p>
   </div>
 </div>`;
   return page({
@@ -645,7 +668,7 @@ function studioPage() {
   <div class="wrap hire-grid">
     <div>
       <h2 class="head head-l" data-react data-split>Hire ${soft('the silo.')}</h2>
-      <p class="lead" data-r="rise">When we are not shooting, our stage, grading room and camera kit are open to other productions.</p>
+      <p class="lead" data-lines>When we are not shooting, our stage, grading room and camera kit are open to other productions.</p>
     </div>
     <ul class="hire-list" data-acc="single">${hire}
     </ul>
@@ -663,7 +686,7 @@ function contact() {
   <div class="wrap contact-grid">
     <div class="contact-intro">
       <h1 class="head head-xxl" data-react data-split>Tell us about ${soft('your film.')}</h1>
-      <p class="lead" data-r="rise">We answer every enquiry within two weeks. For scripts, read the note in the questions below first.</p>
+      <p class="lead" data-lines>We answer every enquiry within two weeks. For scripts, read the note in the questions below first.</p>
       <dl class="contact-dl" data-r="rise">
         <div><dt class="mono">Email</dt><dd><a class="ulink" href="mailto:${studio.email}">${studio.email}</a></dd></div>
         <div><dt class="mono">Phone</dt><dd><a class="ulink" href="tel:${studio.phoneHref}">${studio.phone}</a></dd></div>

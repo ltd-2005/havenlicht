@@ -83,7 +83,7 @@ export function initFilmHero() {
     gsap.timeline({ scrollTrigger: { trigger: fh, start: 'top top', end: 'bottom top', scrub: true } })
       .to('[data-fh-media]', { yPercent: 22, scale: 1.06, ease: 'none' }, 0)
       .to('.fh-scrim', { opacity: 1.6, ease: 'none' }, 0)
-      .to('.fh-copy, .fh-meta', { yPercent: -30, autoAlpha: 0.2, ease: 'none' }, 0);
+      .to('.fh-copy', { yPercent: -30, autoAlpha: 0.2, ease: 'none' }, 0);
   }
   return function intro() {
     if (reduced) { gsap.set('[data-hero-in]', { opacity: 1 }); return; }

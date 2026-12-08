@@ -41,6 +41,8 @@ async function boot() {
   S.initHoverList();
   S.initWork();
   S.initMilestones();
+  S.initSubnav(smooth);
+  S.initCarousel();
   S.initLightbox(smooth);
   S.initShowreel(smooth);
   S.initTimeline();
