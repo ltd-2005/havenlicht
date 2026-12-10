@@ -298,7 +298,7 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .ch-story .ch-cols .b, .ch-story .ch-cols .k { font-size: inherit; }
 /* once the page moves, the nav always sits on its own backing so no text shows through it */
 .nav.is-scrolled::before { opacity: 1; }
-.nav.is-scrolled:not(.on-light)::before { background: color-mix(in srgb, var(--night) 82%, transparent); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); }
+.nav.is-scrolled:not(.on-light)::before { background: color-mix(in srgb, var(--night) 96%, transparent); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); }
 /* map: the drawn map keeps its whole frame, the directions card sits beside it */
 .map-box { display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 26vw, 400px); gap: 0; padding: 0; min-height: 0; align-items: stretch; background: var(--ink); }
 .map-box .map-media { position: relative; inset: auto; z-index: 0; aspect-ratio: 2/1; }
@@ -395,3 +395,4 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .js .ph img[data-photo] { opacity: 0; transition: opacity .5s ease-out; }
 .js .ph img[data-photo].ok { opacity: 1; }
 .hero-camera picture { display: block; }
+.ph.has-img .ph-cap { display: none; } /* a real photo needs no caption naming the shot */

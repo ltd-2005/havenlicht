@@ -90,7 +90,8 @@ def build(path, man):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     os.makedirs(OUT, exist_ok=True)
-    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) and '--force' not in sys.argv else {}
+    # Always start from the existing list, so rebuilding one slot never drops the others.
+    man = json.load(open(MANIFEST)) if os.path.exists(MANIFEST) else {}
     files = sorted(os.listdir(SRC), key=lambda f: int(f.split('-')[0]) if f[0].isdigit() else 0)
     for f in files:
         key = re.sub(r'^\d+-|\.(jpg|jpeg|png)$', '', f)
