@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
 import { wait } from './js/env.js';
 import { initSmooth } from './js/smooth.js';
-import { initRoll, initMagnetic, initFollow, initTilt } from './js/pointer.js';
+import { initRoll, initMagnetic, initFollow, initTilt, initCard3D } from './js/pointer.js';
 import { initReact } from './js/react.js';
 import { initReveals } from './js/reveal.js';
 import { initHero, initFilmHero } from './js/hero.js';
@@ -31,6 +31,7 @@ async function boot() {
   const heroIntro = initHero() || initFilmHero();
   initReveals();
   initTilt();
+  initCard3D();
   initNav(smooth);
   S.initReelStrip();
   S.initGrow();

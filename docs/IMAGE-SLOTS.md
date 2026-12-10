@@ -9,13 +9,13 @@ Two hero files are special: `hero-sky` (16:9 photo of a sky or building) replace
 | `hero-sky` | Sky over the Maashaven | 16:9 |
 | `hero-camera` | Cinema camera cut-out, transparent PNG | 3:2 |
 | `zoutwater-cover` | Zoutwater: key still | 4:5 |
-| `de-stille-kade-cover` | De Stille Kade: key still | 4:5 |
-| `beton-cover` | Beton: key still | 4:5 |
-| `ijsgang-cover` | IJsgang: key still | 4:5 |
-| `tegenwind-cover` | Tegenwind: key still | 4:5 |
-| `laagwater-cover` | Laagwater: key still | 4:5 |
+| `de-stille-kade-cover` | De Stille Kade: key still | 16:10 |
+| `beton-cover` | Beton: key still | 2:3 |
+| `ijsgang-cover` | IJsgang: key still | 1:1 |
+| `tegenwind-cover` | Tegenwind: key still | 3:2 |
+| `laagwater-cover` | Laagwater: key still | 3:4 |
 | `wolkenveld-cover` | Wolkenveld: key still | 4:5 |
-| `de-nachtpont-cover` | De Nachtpont: key still | 4:5 |
+| `de-nachtpont-cover` | De Nachtpont: key still | 5:4 |
 | `discipline-features` | Features: on set | 16:10 |
 | `discipline-documentary` | Documentary: on set | 16:10 |
 | `discipline-series` | Series: on set | 16:10 |

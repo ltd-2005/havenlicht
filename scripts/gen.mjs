@@ -5,6 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { studio, films, team, disciplines, facilities, history, quotes, festivals, faq, enquiryTypes } from '../src/data.js';
 
+// Emphasis markup in the copy: **x** is bold in the accent colour, __x__ is bold only.
+const md = (v) => (typeof v === 'string'
+  ? v.replace(/\*\*(.+?)\*\*/g, '<strong class="k">$1</strong>').replace(/__(.+?)__/g, '<strong class="b">$1</strong>')
+  : Array.isArray(v) ? v.map(md) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, md(b)])) : v);
+const plain = (v) => String(v).replace(/<[^>]+>/g, '');
+films.forEach((f, i) => { films[i] = md(f); });
+quotes.forEach((q, i) => { quotes[i] = md(q); });
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_DIR = path.join(ROOT, 'public', 'img');
 const SITE_URL = process.env.SITE_URL || '';
@@ -204,6 +212,7 @@ function page({ file, title, desc, current = '', body, bodyClass = '', style = '
 </div>
 <div class="curtain" aria-hidden="true"><div class="curtain-in"><span class="curtain-rec mono"><i></i>REC</span><span class="curtain-title"></span><span class="curtain-tc mono">00:00:00:00</span></div></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="sbar" aria-hidden="true"><i class="sbar-thumb"></i></div>
 <div class="follow" aria-hidden="true"><span class="follow-label"></span></div>
 ${nav(current)}
 <main id="main" tabindex="-1">
@@ -238,16 +247,31 @@ const ctaBand = (key, label, tints, head, text) => `
 
 // ---------- HOME ----------
 function home() {
-  const tilts = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5];
-  const drops = [0, 9, 3, 12, 1, 8, 4, 10];
-  const reelCards = films.map((f, i) => `
-      <li class="reel-card" style="--tilt:${tilts[i]}deg;--drop:${drops[i]}vh" data-year="${f.year}">
+  // Each card has its own size, frame shape and height on the strip, so the row reads like a contact sheet pinned up by hand.
+  // h: image height (vh), ar: aspect ratio, top: drop from the strip's top (vh), shape: sq | rd (rounded) | arch, z: drift speed while scrolling
+  const layout = [
+    { h: 44, ar: '4/5', top: 6, shape: 'sq', z: -0.6 },
+    { h: 30, ar: '16/10', top: 30, shape: 'rd', z: 0.8 },
+    { h: 52, ar: '2/3', top: 0, shape: 'sq', z: -0.3 },
+    { h: 28, ar: '1/1', top: 14, shape: 'arch', z: 1 },
+    { h: 36, ar: '3/2', top: 27, shape: 'sq', z: -0.8 },
+    { h: 47, ar: '3/4', top: 3, shape: 'rd', z: 0.4 },
+    { h: 31, ar: '4/5', top: 31, shape: 'arch', z: -1 },
+    { h: 50, ar: '5/4', top: 4, shape: 'sq', z: 0.5 },
+  ];
+  const reelCards = films.map((f, i) => {
+    const L = layout[i];
+    const [ra, rb] = L.ar.split('/').map(Number);
+    const mw = Math.round(Math.min(80, Math.max(54, L.h * (ra / rb) * 1.6)));
+    return `
+      <li class="reel-card sh-${L.shape}" style="--h:${L.h};--ar:${L.ar};--top:${L.top};--mw:${mw}" data-year="${f.year}" data-z="${L.z}">
         <a href="${filmHref(f)}" class="reel-link" data-cursor="Open">
-          <span class="reel-img" data-tilt>${ph(`${f.slug}-cover`, `${f.title}: key still`, f.tints, '4/5')}<i class="vf" aria-hidden="true"></i></span>
+          <span class="reel-img" data-card3d>${ph(`${f.slug}-cover`, `${f.title}: key still`, f.tints, L.ar)}<i class="vf" aria-hidden="true"></i><i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></span>
           <span class="reel-meta"><span class="reel-title">${f.title}</span><span class="reel-rt">${f.runtime}</span></span>
           <span class="reel-sub">${f.year}, ${f.kind.toLowerCase()}</span>
         </a>
-      </li>`).join('');
+      </li>`;
+  }).join('');
 
   const allDisc = [...disciplines, { title: 'Shorts', text: 'Short films and experiments made between bigger projects, often with the whole studio on one idea.', films: 'Wolkenveld', tints: ['#8db8e2', '#2c4f73'] }];
   const fitRows = allDisc.map((d, i) => `
@@ -573,7 +597,7 @@ ${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66']
   return page({
     file: `work/${f.slug}.html`,
     title: `${f.title} (${f.year})`,
-    desc: `${f.title} (${f.en}), ${f.kind.toLowerCase()} by Havenlicht, ${f.year}. ${f.logline}`,
+    desc: `${f.title} (${f.en}), ${f.kind.toLowerCase()} by Havenlicht, ${f.year}. ${plain(f.logline)}`,
     current: 'work',
     body,
     bodyClass: 'p-film',
