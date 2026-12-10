@@ -513,7 +513,8 @@ ${mqA}
 </section>
 </div>
 
-<section class="voices tx-cloth" data-theme="light" data-quotes>
+<section class="ghost-host voices tx-cloth" data-theme="light" data-quotes>
+  <span class="ghost" data-ghost aria-hidden="true">Voices</span>
   <div class="wrap voices-grid">
     <h2 class="head head-l voices-h" data-react data-split>Real critics. ${soft('Real audiences.')}</h2>
     <div class="voices-q" aria-live="polite">${q}</div>
@@ -525,7 +526,8 @@ ${mqA}
 </section>
 
 
-<section class="crew tx-reed" data-theme="light">
+<section class="ghost-host crew tx-reed" data-theme="light">
+  <span class="ghost" data-ghost aria-hidden="true">Crew</span>
   <div class="wrap crew-head">
     <h2 class="head head-l" data-react data-split>The people ${soft('behind the lens.')}</h2>
     <p data-lines>Eight of us make the films, **one more keeps the building running**. Everyone has a desk on the sixth floor.</p>
@@ -534,7 +536,8 @@ ${mqA}
   </ul>
 </section>
 ${mqB}
-<section class="circ tx-dots" data-theme="light" data-circuit>
+<section class="ghost-host circ tx-dots" data-theme="light" data-circuit>
+  <span class="ghost" data-ghost aria-hidden="true">Festivals</span>
   <div class="wrap">
     <h2 class="head head-l" data-react data-split>On the ${soft('festival circuit.')}</h2>
     <ul class="circ-list">${circRows}
@@ -542,7 +545,8 @@ ${mqB}
   </div>
 </section>
 
-<section class="jn tx-ruled" data-theme="light">
+<section class="ghost-host jn tx-ruled" data-theme="light">
+  <span class="ghost" data-ghost aria-hidden="true">Notes</span>
   <div class="wrap">
     <div class="jn-head">
       <h2 class="head head-l" data-react data-split>Notes ${soft('from the silo.')}</h2>

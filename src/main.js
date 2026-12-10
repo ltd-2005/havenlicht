@@ -14,6 +14,7 @@ import { initTransitions, lift } from './js/transitions.js';
 import * as S from './js/sections.js';
 import * as C from './js/scenes.js';
 import { runWelcome } from './js/welcome.js';
+import * as E from './js/effects.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 history.scrollRestoration = 'manual';
@@ -58,6 +59,11 @@ async function boot() {
   S.initForm();
   S.initFooter();
   C.initFootReveal();
+  E.initHalftone();
+  E.initFootDots();
+  E.initCursorPan();
+  E.initGhosts();
+  E.initKinetic(smooth.lenis);
 
   // Triggers are refreshed in page order so pinned scenes push everything after them correctly.
   ScrollTrigger.sort();
