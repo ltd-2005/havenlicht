@@ -72,6 +72,7 @@ export function initCursorPan() {
 // 3 + 4. Outlined words behind the type-only sections: slower than the page, and wider the further you scroll.
 export function initGhosts() {
   const gs = $$('[data-ghost]');
+  if (finePointer) ghostHover(gs);
   if (reduced) { gs.forEach((g) => g.classList.add('is-still')); return; }
   gs.forEach((g) => {
     gsap.fromTo(g, { yPercent: 40, '--gw': 70 }, {
@@ -100,4 +101,31 @@ export function initKinetic(lenis) {
     last = val;
     on.forEach((h) => h.style.setProperty('--kv', val));
   });
+}
+
+// Each letter of an outlined background word fills in while the pointer is over it. The words sit behind the content
+// (pointer-events none), so the section listens instead and tests the pointer against each letter's box.
+function ghostHover(gs) {
+  const words = gs.map((g) => {
+    const text = g.textContent;
+    g.textContent = '';
+    const letters = [...text].map((c) => { const s = document.createElement('span'); s.className = 'gl'; s.textContent = c; g.appendChild(s); return s; });
+    return { g, host: g.parentElement, letters };
+  });
+  let cur = null, px = 0, py = 0, queued = false;
+  const test = () => {
+    queued = false;
+    if (!cur) return;
+    cur.letters.forEach((l) => {
+      const r = l.getBoundingClientRect();
+      l.classList.toggle('on', px >= r.left && px <= r.right && py >= r.top && py <= r.bottom);
+    });
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(test); } };
+  words.forEach((w) => {
+    w.host.addEventListener('pointermove', (e) => { cur = w; px = e.clientX; py = e.clientY; ask(); }, { passive: true });
+    w.host.addEventListener('pointerleave', () => { w.letters.forEach((l) => l.classList.remove('on')); if (cur === w) cur = null; });
+  });
+  // the word drifts while the page scrolls under a resting pointer, so keep testing then
+  addEventListener('scroll', () => { if (cur) ask(); }, { passive: true });
 }
