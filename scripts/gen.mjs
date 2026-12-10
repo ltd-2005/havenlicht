@@ -38,8 +38,11 @@ const imgFile = (key) => {
   return null;
 };
 const slots = []; // collected for public/img/SLOTS.md
+let curPage = ''; const where = {};
+const shown = {}; // how many times each photo appears across all pages
 const uses = {}; // every shape each slot is shown in, for docs/image-uses.json and the prompt builder
 function ph(key, label, tints, ratio = '3/2', { eager = false, alt, tag = 'div' } = {}) {
+  shown[key] = (shown[key] || 0) + 1; (where[key] ??= []).push(curPage);
   (uses[key] ??= []).includes(ratio) || uses[key].push(ratio);
   if (!slots.find((s) => s.key === key)) slots.push({ key, label, ratio });
   const file = imgFile(key);
@@ -203,16 +206,16 @@ function nav(current) {
 </div>`;
 }
 
-function footer() {
+function footer(withPhoto = false) {
   const letters = [...'Havenlicht'].map((c) => `<span class="wm-ch">${c}</span>`).join('');
   return `
 <footer class="foot" data-theme="dark" data-foot>
   <div class="foot-stage wrap">
-    <div class="foot-img" data-foot-img>
+    ${withPhoto ? `<div class="foot-img" data-foot-img>
       <div class="foot-pan">${ph('footer-maas', 'The Maas at dusk from the silo roof', ['#5f8fbf', '#121519'], '21/9')}</div>
       <i class="foot-leak" aria-hidden="true"></i>
       <span class="foot-rec" aria-hidden="true"><i></i>Roof camera, live from the Maashaven</span>
-    </div>
+    </div>` : ''}
     <p class="foot-big" aria-label="Bring us a story worth filming.">
       <span class="fb fb-1" aria-hidden="true" data-fb>Bring us</span>
       <span class="fb fb-2" aria-hidden="true" data-fb>a story</span>
@@ -299,7 +302,7 @@ ${nav(current)}
 <main id="main" tabindex="-1">
 ${body}
 </main>
-${footer()}
+${footer(file === 'index.html')}
 <div class="sr-only" aria-live="polite" data-announce></div>
 </body>
 </html>`;
@@ -313,11 +316,9 @@ ${footer()}
 const soft = (s) => `<span class="soft">${s}</span>`;
 
 // Rounded sky banner (used to close Work, Studio and Contact)
-const ctaBand = (key, label, tints, head, text) => `
+const ctaBand = (head, text) => `
 <section class="banner-sec" data-theme="light">
-  <div class="banner wrap" data-r="growIn">
-    <div class="banner-media" data-parallax=".1">${ph(key, label, tints, '16/9')}</div>
-    <div class="banner-scrim" aria-hidden="true"></div>
+  <div class="banner banner-plain wrap" data-r="growIn">
     <h2 class="banner-h head head-l" data-react data-split>${head}</h2>
     <div class="banner-side">
       <p>${text}</p>
@@ -357,25 +358,21 @@ function home() {
   const allDisc = [...disciplines, { title: 'Shorts', text: 'Short films and experiments made between bigger projects, often with the whole studio on one idea.', films: 'Wolkenveld', tints: ['#8db8e2', '#2c4f73'] }];
   const fitRows = allDisc.map((d, i) => `
         <li><a class="fit-row${i === 0 ? ' is-on' : ''}" href="work.html#${d.title.toLowerCase()}" data-fit="${i}"><span class="fit-t">${d.title}</span><span class="fit-films">${d.films}</span><span class="fit-ico">${I.arrow}</span></a></li>`).join('');
-  const fitImgs = allDisc.map((d, i) => `<div class="fit-img${i === 0 ? ' is-on' : ''}" data-fit-img>${ph(`discipline-${d.title.toLowerCase()}`, `${d.title}: on set`, d.tints, '16/10')}</div>`).join('');
+  const discLead = { Features: 'Maren Okkerse', Documentary: 'Sem Veldhuis', Series: 'Yara Doesburg', Commissions: 'Noor El Idrissi', Shorts: 'Ricardo Martis' };
+  const fitImgs = allDisc.map((d, i) => { const m = memberOf(discLead[d.title]); return `<div class="fit-img${i === 0 ? ' is-on' : ''}" data-fit-img>${ph(`team-${slugify(m.name)}`, `${d.title}: ${m.name} at work`, m.tints, '16/10')}</div>`; }).join('');
   const fitTexts = allDisc.map((d, i) => `<p class="fit-text${i === 0 ? ' is-on' : ''}" data-fit-text>${d.text}</p>`).join('');
 
 
   const q = quotes.map((x, i) => `
       <figure class="vq" data-quote style="--i:${i}">
         <blockquote><p>${x.text}</p></blockquote>
-        <figcaption>${ph(`voice-${i + 1}`, '', x.tints, '1/1', { alt: `Portrait: ${x.by}` })}<span><span class="vq-by">${x.by}</span><span class="vq-role">${x.role}</span></span></figcaption>
+        <figcaption><span><span class="vq-by">${x.by}</span><span class="vq-role">${x.role}</span></span></figcaption>
       </figure>`).join('');
-  const qImgs = quotes.map((x, i) => `<div class="vq-img${i === 0 ? ' is-on' : ''}" data-quote-img>${ph(`voice-wide-${i + 1}`, `${x.by} at a screening`, x.tints, '4/5')}</div>`).join('');
 
   const nacht = films.find((f) => f.slug === 'de-nachtpont');
 
-  const mqA = marquee([
-    'Harbours', { img: [`${films[0].slug}-cover`, `${films[0].title}: key still`, films[0].tints] }, 'Night shifts',
-    { img: [`${films[1].slug}-cover`, `${films[1].title}: key still`, films[1].tints] }, 'Rivers', { img: [`${films[3].slug}-cover`, `${films[3].title}: key still`, films[3].tints] },
-    'Polders', { img: [`${films[6].slug}-cover`, `${films[6].title}: key still`, films[6].tints] }, 'Ferries', { img: [`${films[7].slug}-cover`, `${films[7].title}: key still`, films[7].tints] }, 'Rooftops',
-  ], { label: 'What our films are about', cls: 'mq-big' });
-  const mqB = marquee(festivals.flatMap((f, i) => [f, ...(i % 2 ? [{ img: [`${films[i % 8].slug}-still-1`, `${films[i % 8].title}: opening scene`, films[i % 8].tints] }] : [])]),
+  const mqA = marquee(['Harbours', 'Night shifts', 'Rivers', 'Polders', 'Ferries', 'Rooftops'], { label: 'What our films are about', cls: 'mq-big' });
+  const mqB = marquee(festivals,
     { label: 'Festivals our films have screened at', cls: 'mq-fest', dir: -1 });
 
   const silo = [
@@ -395,7 +392,6 @@ function home() {
   const crew = team.map((p, i) => `
       <li class="crew-card" style="--o:${[0, 8, 3, 11, 1, 9, 4, 12][i]}">
         <a class="crew-link" href="studio.html" data-cursor="Meet">
-          <span class="crew-img" data-card3d>${ph(`team-${slugify(p.name)}`, `Portrait: ${p.name}`, p.tints, '4/5')}<i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></span>
           <span class="crew-n">${p.name}</span>
           <span class="crew-r">${p.role}</span>
         </a>
@@ -405,12 +401,10 @@ function home() {
       <li><a class="circ-row" href="${filmHref(films.find((f) => f.slug === c.slug))}" data-circ="${i}">
         <span class="circ-y">${c.year}</span><span class="circ-f wt" data-t="${esc(c.fest)}">${c.fest}</span><span class="circ-film">${c.film}</span><span class="circ-r">${c.result}</span><span class="circ-ico">${I.arrow}</span>
       </a></li>`).join('');
-  const circPics = circuit.map((c) => { const f = films.find((x) => x.slug === c.slug); return `<div class="circ-pic">${ph(`${f.slug}-cover`, `${f.title}: key still`, f.tints, '4/3')}</div>`; }).join('');
 
   const jn = journal.map((j, i) => `
       <li class="jn-i" style="--o:${[0, 6, 2][i]}">
         <article class="jn-card">
-          <div class="jn-img" data-card3d>${ph(`journal-${i + 1}`, j.title, j.tints, ['4/3', '4/5', '1/1'][i])}<i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></div>
           <p class="jn-d">${j.date}</p>
           <h3 class="jn-t">${j.title}</h3>
           <p class="jn-x">${j.text}</p>
@@ -432,7 +426,7 @@ function home() {
     ${imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
   </div>
   <a class="hero-polaroid hero-layer" data-depth="30" href="${filmHref(nacht)}" data-hero-in>
-    ${ph('hero-polaroid', 'De Nachtpont: the ferry', nacht.tints, '4/5')}
+    ${ph('de-nachtpont-wide', 'De Nachtpont: the ferry', nacht.tints, '4/5')}
     <span class="pol-cap">De Nachtpont, in cinemas</span>
   </a>
   <p class="hero-rec" data-hero-in aria-hidden="true"><i></i>REC <b data-tc>00:00:00:00</b> <b data-fstop>T2.8</b> <span class="hud-focus"><b data-focus>3.2</b>m</span></p>
@@ -450,11 +444,11 @@ function home() {
   <div class="wrap story-grid">
     <p class="story-text" data-scrub>
       At ${k('Havenlicht')}, we make films about the places people pass without looking: a
-      <span class="pill" aria-hidden="true">${ph('pill-harbour', 'Harbour', ['#5d7183', '#1c262f'], '2/1', { tag: 'span' })}</span> harbour at night, a
-      <span class="pill" aria-hidden="true">${ph('pill-river', 'River', ['#d0a46a', '#3e3324'], '2/1', { tag: 'span' })}</span> river running dry, a
-      <span class="pill" aria-hidden="true">${ph('pill-sky', 'Sky', ['#8db8e2', '#2c4f73'], '2/1', { tag: 'span' })}</span> sky over our own roof.
+      <span class="pill" aria-hidden="true">${ph('statement-3', 'Harbour', ['#a9c9e6', '#5f8fbf'], '2/1', { tag: 'span' })}</span> harbour at night, a
+      <span class="pill" aria-hidden="true">${ph('showreel', 'River', ['#d0a46a', '#3e3324'], '2/1', { tag: 'span' })}</span> river running dry, a
+      <span class="pill" aria-hidden="true">${ph('hero-sky', 'Sky', ['#8db8e2', '#2c4f73'], '2/1', { tag: 'span' })}</span> sky over our own roof.
     </p>
-    <div class="story-photo sp-big" data-parallax="-.12">${media('statement-1', 'Maren on the deck of the Hendrika, 2009', ['#8db8e2', '#2c4f73'], '4/5', { r: 'dropTilt', parallax: '.05' })}</div>
+    <div class="story-photo sp-big" data-parallax="-.12">${media('statement-1', 'The deck of the Hendrika, 2009', ['#8db8e2', '#2c4f73'], '4/5', { r: 'dropTilt', parallax: '.05' })}</div>
     <div class="story-photo sp-back" data-parallax="-.05" aria-hidden="true">${ph('statement-3', 'Harbour cranes at dawn', ['#a9c9e6', '#5f8fbf'], '4/5')}</div>
     <div class="story-photo sp-small" data-parallax=".2">${media('statement-2', 'The silo from the water', ['#5f8fbf', '#1f3f66'], '1/1', { r: 'clipUp', parallax: '.05' })}</div>
     <div class="story-left" data-r="rise">
@@ -522,7 +516,6 @@ ${mqA}
 <section class="voices tx-cloth" data-theme="light" data-quotes>
   <div class="wrap voices-grid">
     <h2 class="head head-l voices-h" data-react data-split>Real critics. ${soft('Real audiences.')}</h2>
-    <div class="voices-img" data-r="clipUp">${qImgs}<i class="vf" aria-hidden="true"></i></div>
     <div class="voices-q" aria-live="polite">${q}</div>
     <div class="voices-nav">
       <button class="round" type="button" data-quote-prev aria-label="Previous quotes">${I.left}</button>
@@ -547,7 +540,6 @@ ${mqB}
     <ul class="circ-list">${circRows}
     </ul>
   </div>
-  <div class="circ-float" aria-hidden="true" data-circ-float><div class="circ-stack">${circPics}</div></div>
 </section>
 
 <section class="jn tx-ruled" data-theme="light">
@@ -597,7 +589,7 @@ function work() {
   const cards = films.map((f, i) => `
     <li class="wk-card ${spans[i]}" data-kind="${f.kind}" data-flip-id="${f.slug}">
       <a href="${filmHref(f)}" class="wk-link" data-cursor="Open" data-preview-src>
-        ${media(`${f.slug}-cover`, `${f.title}: key still`, f.tints, ratios[i], { r: i % 2 ? 'clipL' : 'clipUp' })}
+        ${media(`${f.slug}-still-1`, `${f.title}: opening scene`, f.tints, ratios[i], { r: i % 2 ? 'clipL' : 'clipUp' })}
         <span class="wk-meta"><span class="wk-title">${f.title}</span><span class="mono">${f.year} / ${f.kind} / ${f.runtime}</span></span>
         <span class="wk-row" aria-hidden="true"><span class="mono">${f.year}</span><span class="wk-row-t">${f.title}</span><span class="wk-row-en">${f.en}</span><span class="mono">${f.kind}</span></span>
       </a>
@@ -618,14 +610,14 @@ function work() {
     </div>
   </div>
 </section>
-${marquee(films.flatMap((f) => [f.title, { img: [`${f.slug}-cover`, `${f.title}: key still`, f.tints] }]), { label: 'All eight films', cls: 'mq-big' })}
+${marquee([...films.slice(0, 4).map((f) => f.title), { img: ['statement-1', 'The deck of the Hendrika, 2009', ['#8db8e2', '#2c4f73']] }, ...films.slice(4).map((f) => f.title)], { label: 'All eight films', cls: 'mq-big' })}
 <section class="wk" data-theme="light">
   <ul class="wk-grid wrap" data-work>${cards}
   </ul>
   <p class="wk-empty wrap mono" hidden data-work-empty>No films of this kind yet. Choose another filter.</p>
   <div class="hl-float" aria-hidden="true" data-wk-float></div>
 </section>
-${ctaBand('cta-work', 'Stage One, lit for a night scene', ['#4b5560', '#15191e'], `Your film ${soft('could be next.')}`, 'Features, series and four commissions a year. Tell us what you are making.')}`;
+${ctaBand(`Your film ${soft('could be next.')}`, 'Features, series and four commissions a year. Tell us what you are making.')}`;
   return page({ file: 'work.html', title: 'Work', desc: 'Eight films by Havenlicht, from Zoutwater (2011) to De Nachtpont (2025): features, documentaries, a series, a short and a commission.', current: 'work', body, bodyClass: 'p-work' });
 }
 
@@ -635,7 +627,6 @@ function film(f, i) {
   const hashOf = { Feature: 'features', Documentary: 'documentary', Series: 'series', Commission: 'commissions', Short: 'shorts' };
   const stills = [
     ['still-1', 'Opening scene', '16/10'], ['still-2', 'Close-up', '4/5'], ['still-3', 'The location', '4/3'],
-    ['still-4', 'Wide', '16/9'], ['still-5', 'Night', '4/5'], ['still-6', 'Final shot', '3/2'],
   ];
   const slides = stills.map(([s, l, r], j) => `
         <li class="cr-slide" style="--ar:${r}"><button class="st-btn" type="button" data-lightbox="${j}" data-cursor="View" aria-label="Open ${l.toLowerCase()} full screen">${ph(`${f.slug}-${s}`, `${f.title}: ${l}`, j % 2 ? [f.tints[1], f.tints[0]] : f.tints, r)}<span class="vf" aria-hidden="true"></span></button><p class="cr-cap"><span>${String(j + 1).padStart(2, '0')}</span> ${l}</p></li>`).join('');
@@ -650,13 +641,12 @@ function film(f, i) {
   const cast = others.filter((c) => c.role === 'Cast').map((c) => c.name), client = others.find((c) => c.role === 'Client');
   const crewCards = crewIn.map(({ m, roles }, j) => `
       <li class="pp" style="--o:${[0, 7, 2, 9, 4][j % 5]}">
-        <div class="pp-img" data-card3d>${ph(`team-${slugify(m.name)}`, `Portrait: ${m.name}`, m.tints, '4/5')}<i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></div>
         <p class="pp-role">${roles.join(', ')}</p>
         <p class="pp-n">${m.name}</p>
         <p class="pp-bio">${m.bio}</p>
       </li>`).join('');
   const filmMq = marquee([
-    ...f.style.specs.flatMap((x, j) => [x.v, { img: [`${f.slug}-${stills[j % stills.length][0]}`, `${f.title}: ${stills[j % stills.length][1]}`, j % 2 ? [f.tints[1], f.tints[0]] : f.tints] }]),
+    ...f.style.specs.flatMap((x, j) => [x.v, ...(j === 1 ? [{ img: [`${f.slug}-bts-1`, `${f.title}: behind the scenes`, [f.tints[1], f.tints[0]]] }] : [])]),
   ], { label: `${f.title}: how it was made`, cls: 'mq-film' });
   const sec = (id, title, inner, cls = '') => `
 <section class="sc ${cls}" id="${id}" data-theme="light" data-spy>
@@ -667,7 +657,6 @@ function film(f, i) {
 </section>`;
   const related = [next, next2].map((x) => `
       <li><a class="rel-card" href="${filmHref(x)}">
-        <span class="media rel-img" data-r="clipUp">${ph(`${x.slug}-cover`, `${x.title}: key still`, x.tints, '3/2')}<span class="vf" aria-hidden="true"></span></span>
         <span class="rel-meta"><span class="rel-t">${x.title}</span><span class="rel-y">${x.year}</span></span>
         <span class="rel-go">View the film ${I.arrow}</span>
       </a></li>`).join('');
@@ -717,17 +706,16 @@ function film(f, i) {
       ${f.story.map((p, j) => (j === 0 ? `<p class="dropcap" data-r="rise">${p}</p>` : `<p data-lines>${p}</p>`)).join('')}
     </div>
     <figure class="ch-side" data-r="clipUp">
-      <div class="ch-side-img"><div class="ch-side-in" data-parallax=".08">${ph(`${f.slug}-still-story`, `${f.title}: the main character`, f.tints, '3/4')}</div></div>
+      <div class="ch-side-img"><div class="ch-side-in" data-parallax=".08">${ph(`${f.slug}-still-2`, `${f.title}: close-up`, f.tints, '3/4')}</div></div>
       <figcaption>${f.title}, ${f.year}. ${f.en}.</figcaption>
     </figure>
   </div>
 </section>
 <section class="gal" data-theme="light">
   <div class="wrap gal-grid">
-    <div class="gal-a media" data-r="clipUp" data-cursor="View">${ph(`${f.slug}-still-1`, `${f.title}: opening scene`, f.tints, '16/9')}</div>
-    <div class="gal-b media" data-r="clipUp">${ph(`${f.slug}-bts-1`, `${f.title}: behind the scenes`, [f.tints[1], f.tints[0]], '4/5')}</div>
+    <div class="gal-a media" data-r="clipUp">${ph(`${f.slug}-bts-1`, `${f.title}: behind the scenes`, f.tints, '16/9')}</div>
+    <div class="gal-b media" data-r="clipUp">${ph(`${f.slug}-still-3`, `${f.title}: the location`, [f.tints[1], f.tints[0]], '4/5')}</div>
     <p class="gal-q" data-lines>${f.logline}</p>
-    <div class="gal-c media" data-r="clipUp">${ph(`${f.slug}-bts-2`, `${f.title}: on set`, f.tints, '4/3')}</div>
   </div>
 </section>
 </div>
@@ -765,7 +753,7 @@ function film(f, i) {
   <div class="wrap cr-head">
     <h3 class="sc-h" data-split>Stills</h3>
     <div class="cr-ctrl">
-      <span class="cr-n" data-cr-n>01 / 06</span>
+      <span class="cr-n" data-cr-n>01 / 03</span>
       <button class="round" type="button" data-cr-prev aria-label="Previous still">${I.left}</button>
       <button class="round round-sky" type="button" data-cr-next aria-label="Next still">${I.right}</button>
     </div>
@@ -821,7 +809,7 @@ ${filmMq}
     </ul>
   </div>
 </section>
-${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66'], `Your film ${soft('could be next.')}`, 'We take on one new feature a year and a handful of documentaries. Tell us what you are working on.')}
+${ctaBand(`Your film ${soft('could be next.')}`, 'We take on one new feature a year and a handful of documentaries. Tell us what you are working on.')}
 </div>
 
 <div class="lightbox" data-lb hidden>
@@ -847,16 +835,10 @@ ${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66']
 
 // ---------- STUDIO ----------
 function studioPage() {
-  const siloPills = [
-    ['studio-silo', 'The Maassilo from across the water', ['#8e8f8b', '#2a2b29']], ['hire-stage-one', 'Stage One', facilities[0].tints],
-    ['statement-2', 'The silo from the water', ['#5f8fbf', '#1f3f66']], ['hire-the-grading-room', 'The grading room', facilities[1].tints],
-    ['statement-3', 'Harbour cranes at dawn', ['#a9c9e6', '#5f8fbf']], ['hire-camera-kit', 'Camera kit', facilities[2].tints],
-    ['silo-roof', 'The roof camera', ['#8db8e2', '#2c4f73']], ['cta-studio', 'View from the sixth floor over the Maashaven', ['#8db8e2', '#2c4f73']],
-  ];
   const people = team.map((p, i) => `
     <li class="person" data-r="${['rise', 'dropTilt', 'rise', 'dropTilt'][i % 4]}">
       <div class="person-card" data-tilt tabindex="0">
-        ${ph(`team-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, `Portrait: ${p.name}`, p.tints, '4/5')}
+        ${ph(`team-${p.name.toLowerCase().replace(/[^a-z]+/g, '-')}`, `${p.name} at work`, p.tints, '4/5')}
         <div class="person-bio"><p>${p.bio}</p></div>
         <i class="vf" aria-hidden="true"></i>
       </div>
@@ -864,9 +846,9 @@ function studioPage() {
       <p class="person-role mono">${p.role}</p>
     </li>`).join('');
   const steps = [
-    { t: 'Develop', d: 'Months, sometimes years. We visit the place before we write a word, and we only go ahead when the story could not be set anywhere else.', tints: ['#5d7183', '#1c262f'] },
-    { t: 'Shoot', d: 'Small crews, real locations, as much natural light as the story allows. The director and Sem plan every frame together, then keep space for the weather.', tints: ['#c9853f', '#14161c'] },
-    { t: 'Finish', d: 'Editing, sound and colour all happen in the silo, one floor apart, so the film never leaves the building until it goes to a festival.', tints: ['#8db8e2', '#2c4f73'] },
+    { t: 'Develop', who: 'Tjeerd Halsema', d: 'Months, sometimes years. We visit the place before we write a word, and we only go ahead when the story could not be set anywhere else.', tints: ['#5d7183', '#1c262f'] },
+    { t: 'Shoot', who: 'Daan Oosterhout', d: 'Small crews, real locations, as much natural light as the story allows. The director and Sem plan every frame together, then keep space for the weather.', tints: ['#c9853f', '#14161c'] },
+    { t: 'Finish', who: 'Fenna Kooistra', d: 'Editing, sound and colour all happen in the silo, one floor apart, so the film never leaves the building until it goes to a festival.', tints: ['#8db8e2', '#2c4f73'] },
   ];
   const stack = steps.map((s, i) => `
     <li class="stack-card" data-stack-card>
@@ -876,7 +858,7 @@ function studioPage() {
           <h3 class="stack-t">${s.t}</h3>
           <p>${s.d}</p>
         </div>
-        <div class="stack-img">${ph(`process-${s.t.toLowerCase()}`, `${s.t}: in the studio`, s.tints, '4/3')}</div>
+        <div class="stack-img">${ph(`team-${slugify(s.who)}`, `${s.t}: ${s.who} at work`, memberOf(s.who).tints, '4/3')}</div>
       </div>
     </li>`).join('');
   const hire = facilities.map((f, i) => `
@@ -903,7 +885,7 @@ function studioPage() {
   <div class="wrap">
     <h1 class="head head-xxl" data-react data-split>We work from a grain silo ${soft('on the Maashaven.')}</h1>
   </div>
-  <div class="studio-hero wrap">${media('studio-silo', 'The Maassilo from across the water', ['#8e8f8b', '#2a2b29'], '21/9', { r: 'clipUp', parallax: '.12', eager: true })}</div>
+  <div class="studio-hero wrap">${media('statement-2', 'The Maassilo from across the water', ['#5f8fbf', '#1f3f66'], '21/9', { r: 'clipUp', parallax: '.12', eager: true })}</div>
   <div class="wrap studio-intro">
     <p class="lead" data-scrub>Havenlicht started in a garage in Katendrecht in 2009 with ${k('one borrowed camera')}. Today we are nine people, a stage, a grading room and a camera on the roof, all inside an old grain silo looking over the river we keep filming.</p>
   </div>
@@ -918,7 +900,7 @@ function studioPage() {
   </div>
 </section>
 
-${marquee(team.flatMap((p, i) => [p.name.split(' ')[0], { img: siloPills[i] }]), { label: 'The team', cls: 'mq-big', dir: -1 })}
+${marquee([...team.slice(0, 4).map((p) => p.name.split(' ')[0]), { img: ['footer-maas', 'The Maas at dusk from the silo roof', ['#5f8fbf', '#121519']] }, ...team.slice(4).map((p) => p.name.split(' ')[0])], { label: 'The team', cls: 'mq-big', dir: -1 })}
 <section class="people tx-reed" data-theme="light">
   <div class="wrap">
     <h2 class="head head-l" data-react data-split>Nine people, ${soft('one river view.')}</h2>
@@ -946,7 +928,7 @@ ${marquee(team.flatMap((p, i) => [p.name.split(' ')[0], { img: siloPills[i] }]),
   </div>
 </section>
 
-${ctaBand('cta-studio', 'View from the sixth floor over the Maashaven', ['#8db8e2', '#2c4f73'], `Come and see ${soft('the view.')}`, 'Visits by appointment, Monday to Friday. Coffee is on us.')}`;
+${ctaBand(`Come and see ${soft('the view.')}`, 'Visits by appointment, Monday to Friday. Coffee is on us.')}`;
   return page({ file: 'studio.html', title: 'Studio', desc: 'Havenlicht works from the Maassilo on the Maashaven in Rotterdam: nine people, Stage One, a grading room and camera kit for hire.', current: 'studio', body, bodyClass: 'p-studio' });
 }
 
@@ -1075,7 +1057,7 @@ function contact() {
  </div>
 </section>
 
-${marquee(['Scripts', { img: ['hire-stage-one', 'Stage One', facilities[0].tints] }, 'Commissions', { img: ['hire-the-grading-room', 'The grading room', facilities[1].tints] }, 'Stage hire', { img: ['hire-camera-kit', 'Camera kit', facilities[2].tints] }, 'Press', { img: ['silo-roof', 'The roof camera', ['#8db8e2', '#2c4f73']] }, 'Visits'], { label: 'What to write to us about', cls: 'mq-big' })}
+${marquee(['Scripts', 'Commissions', 'Stage hire', { img: ['silo-roof', 'The roof camera', ['#8db8e2', '#2c4f73']] }, 'Press', 'Visits'], { label: 'What to write to us about', cls: 'mq-big' })}
 <section class="faq tx-cloth" data-theme="light">
   <div class="wrap faq-grid">
     <h2 class="head head-l" data-react data-split>Questions ${soft('we get a lot.')}</h2>
@@ -1101,10 +1083,15 @@ function notFound() {
 }
 
 // ---------- run ----------
-const files = [home(), work(), ...films.map(film), studioPage(), contact(), notFound()];
+const at = (n, fn) => { curPage = n; return fn(); };
+const files = [at('home', home), at('work', work), ...films.map((f, i) => at(f.slug, () => film(f, i))), at('studio', studioPage), at('contact', contact), at('404', notFound)];
 fs.mkdirSync(IMG_DIR, { recursive: true });
 const list = slots.map((s) => `| \`${s.key}\` | ${s.label} | ${s.ratio.replace('/', ':')} |`).join('\n');
 fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
+// Each photo may appear at most twice across the whole site, and the site holds at most 60 photos (the hero camera included).
+const over = Object.entries(where).filter(([, v]) => v.length > 2);
+if (over.length) console.warn('Photos shown more than twice:', over.map(([key, v]) => `${key} (${v.join(', ')})`).join('; '));
+if (Object.keys(where).length + 1 > 60) console.warn(`The site uses ${Object.keys(where).length + 1} photos, more than 60.`);
 fs.writeFileSync(path.join(ROOT, 'docs', 'image-uses.json'), JSON.stringify(uses, null, 1));
 fs.writeFileSync(path.join(ROOT, 'docs', 'IMAGE-SLOTS.md'), `# Image slots\n\nDrop a photo into this folder named after its slot (for example \`zoutwater-cover.jpg\`; .avif, .webp, .jpg, .jpeg or .png all work) and run \`npm run build\`. The tinted placeholder is replaced automatically.\n\nTwo hero files are special: \`hero-sky\` (16:9 photo of a sky or building) replaces the drawn sky, and \`hero-camera.png\` (transparent cut-out of a cinema camera, side view, about 1640 x 1080) replaces the drawn camera.\n\n| Slot | What it shows | Ratio |\n|---|---|---|\n| \`hero-sky\` | Sky over the Maashaven | 16:9 |\n| \`hero-camera\` | Cinema camera cut-out, transparent PNG | 3:2 |\n${list}\n`);
 fs.writeFileSync(path.join(ROOT, '.pages.json'), JSON.stringify(files));
