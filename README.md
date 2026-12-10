@@ -1,5 +1,7 @@
 # Havenlicht
 
+**Live site: https://ltd-2005.github.io/havenlicht/**
+
 Website for Havenlicht, an independent film studio in Rotterdam (fictional: every name, film and address is invented).
 
 Static multi-page site: Vite, GSAP (ScrollTrigger, Flip) and Lenis. All copy lives in `src/data.js`; `scripts/gen.mjs` turns it into real HTML pages (home, work index, eight film pages, studio, contact, 404) before Vite builds them.
