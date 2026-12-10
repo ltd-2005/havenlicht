@@ -8,8 +8,10 @@ import { $$ } from './env.js';
 
 const slowNet = (() => { const c = navigator.connection || {}; return !!c.saveData || /2g/.test(c.effectiveType || ''); })();
 
-const settle = (img) => new Promise((res) => {
-  const done = () => { img.classList.add('ok'); (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(res); };
+// Every photo is decoded before it fades in, so nothing is decoded in the middle of a scroll. The background queue
+// below works two at a time with a pause between them, so the decodes never pile up on one frame.
+const settle = (img, decode = true) => new Promise((res) => {
+  const done = () => { img.classList.add('ok'); (decode && img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(res); };
   if (img.complete && img.naturalWidth) done();
   else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => { img.classList.add('ok'); res(); }, { once: true }); }
 });
@@ -26,11 +28,11 @@ function fitSizes(img) {
   img.parentElement.querySelectorAll('source').forEach((x) => { x.sizes = s; });
 }
 
-function fetchNow(img) {
+function fetchNow(img, decode = true) {
   if (img._ahead) return img._ahead;
   fitSizes(img);
   img.loading = 'eager';
-  img._ahead = settle(img);
+  img._ahead = settle(img, decode);
   return img._ahead;
 }
 
@@ -48,7 +50,7 @@ export function initPhotos() {
   all.forEach((img) => { if (img.loading !== 'lazy') settle(img); });
   const lazy = all.filter((img) => img.loading === 'lazy');
   if (!lazy.length) return;
-  if (!('IntersectionObserver' in window)) { lazy.forEach(fetchNow); return; }
+  if (!('IntersectionObserver' in window)) { lazy.forEach((i) => fetchNow(i)); return; }
   const near = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { near.unobserve(e.target); fetchNow(e.target); }
   }), { rootMargin: '250% 250% 250% 250%' });
@@ -60,8 +62,8 @@ export function initPhotos() {
       const r = img.getBoundingClientRect();
       return { img, d: Math.abs(r.top + r.height / 2 - mid) };
     }).sort((a, b) => a.d - b.d);
-    const next = () => { const j = q.shift(); if (j) fetchNow(j.img).then(() => setTimeout(next, 30)); };
-    for (let k = 0; k < 4; k++) next();
+    const next = () => { const j = q.shift(); if (j) fetchNow(j.img).then(() => setTimeout(next, 60)); };
+    for (let k = 0; k < 2; k++) next();
   };
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 600 }) : (f) => setTimeout(f, 60);
   if (document.readyState === 'complete') idle(go);

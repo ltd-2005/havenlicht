@@ -9,7 +9,7 @@
   --tx-reed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='400'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.32 .006' numOctaves='3' seed='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .45 0 0 0 0 .42 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
   --tx-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .72 0 0 0 0 .92 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-[data-theme='light'] { background-color: var(--bg); background-image: var(--tex, linear-gradient(transparent, transparent)), var(--tx-paper); background-size: var(--tex-size, auto), var(--tx-paper-size, 560px 560px); }
+[data-theme='light'] { background-color: var(--bg); background-image: var(--grain), var(--tex, linear-gradient(transparent, transparent)), var(--tx-paper); background-size: 192px 192px, var(--tex-size, auto), var(--tx-paper-size, 560px 560px); }
 .tx-cloth { --tex: linear-gradient(rgb(247 249 251 / .76), rgb(247 249 251 / .76)), var(--tx-cloth, repeating-linear-gradient(90deg, rgba(156, 196, 234, .12) 0 40px, transparent 40px 80px), repeating-linear-gradient(0deg, rgba(156, 196, 234, .12) 0 40px, transparent 40px 80px)); --tex-size: auto, var(--tx-cloth-size, auto); }
 .tx-dots { --tex: radial-gradient(circle at 2px 2px, rgba(47, 108, 174, .16) 1.2px, transparent 1.8px); --tex-size: 24px 24px; }
 .tx-ruled { --tex: repeating-linear-gradient(180deg, transparent 0 39px, rgba(47, 108, 174, .09) 39px 40px); }
@@ -380,13 +380,12 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 /* Scroll depth + kinetic type: outlined words behind type-only sections, slower than the page and widening as you pass. */
 .ghost-host { position: relative; isolation: isolate; overflow: clip; }
 .ghost { position: absolute; z-index: -1; right: -2vw; bottom: 4%; pointer-events: none; user-select: none; white-space: nowrap;
-  font-size: clamp(7rem, 21vw, 22rem); line-height: .8; font-weight: 800; letter-spacing: -.04em; font-stretch: calc(var(--gw, 100) * 1%);
+  font-size: clamp(7rem, 21vw, 22rem); line-height: .8; font-weight: 800; letter-spacing: -.04em;
   color: transparent; -webkit-text-stroke: 1.2px rgba(47, 108, 174, .2); will-change: transform; }
-.ghost.is-still { --gw: 100; }
 @media (max-width: 760px) { .ghost { font-size: 34vw; bottom: 2%; } }
 
 /* Kinetic headings: lean and stretch a little with scroll speed, then settle. */
-.kin { transform: skewX(calc(var(--kv, 0) * -5deg)) scaleY(calc(1 + max(var(--kv, 0), var(--kv, 0) * -1) * .12)); transform-origin: 0 100%; }
+.kin { transform-origin: 0 100%; } /* the lean itself is written by initKinetic */
 @media (prefers-reduced-motion: reduce) { .kin { transform: none; } .ph.pan { scale: none; translate: none; } }
 @media (max-width: 900px) { .voices-h, .voices-q { grid-column: 1 / -1; } }
 

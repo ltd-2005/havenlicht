@@ -316,7 +316,6 @@ ${preloads.map((p) => `<link rel="preload" as="image" type="image/avif" imagesrc
   <div class="wl-bar"><i></i></div>
 </div>
 <div class="curtain" aria-hidden="true"><div class="curtain-in"><span class="curtain-rec mono"><i></i>REC</span><span class="curtain-title"></span><span class="curtain-tc mono">00:00:00:00</span></div></div>
-<div class="grain" aria-hidden="true"></div>
 <div class="sbar" aria-hidden="true"><i class="sbar-thumb"></i></div>
 <div class="follow" aria-hidden="true"><span class="follow-label"></span></div>
 ${nav(current)}
