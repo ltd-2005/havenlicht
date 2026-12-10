@@ -19,15 +19,7 @@ export function initMagnetic() {
       el.style.setProperty('--x', `${e.clientX - r.left}px`);
       el.style.setProperty('--y', `${e.clientY - r.top}px`);
     });
-    if (!finePointer || reduced) return;
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      xTo(clamp((e.clientX - (r.left + r.width / 2)) * 0.3, -18, 18));
-      yTo(clamp((e.clientY - (r.top + r.height / 2)) * 0.4, -14, 14));
-    });
-    el.addEventListener('pointerleave', () => { gsap.to(el, { x: 0, y: 0, duration: 1.1, ease: 'elastic.out(1, .4)' }); });
+    // Buttons no longer follow the pointer: the hover is a colour dissolve and a small pop (see buttons in v3.css).
   });
 }
 

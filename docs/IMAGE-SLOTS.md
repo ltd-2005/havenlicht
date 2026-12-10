@@ -130,4 +130,4 @@ Two hero files are special: `hero-sky` (16:9 photo of a sky or building) replace
 | `process-shoot` | Shoot: in the studio | 4:3 |
 | `process-finish` | Finish: in the studio | 4:3 |
 | `studio-silo` | The Maassilo from across the water | 21:9 |
-| `cta-studio` | View from the sixth floor over the Maashaven | 16:9 |
+| `cta-studio` | View from the sixth floor over the Maashaven | 2:1 |

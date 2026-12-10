@@ -845,6 +845,12 @@ ${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66']
 
 // ---------- STUDIO ----------
 function studioPage() {
+  const siloPills = [
+    ['studio-silo', 'The Maassilo from across the water', ['#8e8f8b', '#2a2b29']], ['hire-stage-one', 'Stage One', facilities[0].tints],
+    ['statement-2', 'The silo from the water', ['#5f8fbf', '#1f3f66']], ['hire-the-grading-room', 'The grading room', facilities[1].tints],
+    ['statement-3', 'Harbour cranes at dawn', ['#a9c9e6', '#5f8fbf']], ['hire-camera-kit', 'Camera kit', facilities[2].tints],
+    ['silo-roof', 'The roof camera', ['#8db8e2', '#2c4f73']], ['cta-studio', 'View from the sixth floor over the Maashaven', ['#8db8e2', '#2c4f73']],
+  ];
   const people = team.map((p, i) => `
     <li class="person" data-r="${['rise', 'dropTilt', 'rise', 'dropTilt'][i % 4]}">
       <div class="person-card" data-tilt tabindex="0">
@@ -910,7 +916,7 @@ function studioPage() {
   </div>
 </section>
 
-${marquee(team.flatMap((p) => [p.name.split(' ')[0], { img: [`team-${slugify(p.name)}`, `Portrait: ${p.name}`, p.tints] }]), { label: 'The team', cls: 'mq-big', dir: -1 })}
+${marquee(team.flatMap((p, i) => [p.name.split(' ')[0], { img: siloPills[i] }]), { label: 'The team', cls: 'mq-big', dir: -1 })}
 <section class="people tx-reed" data-theme="light">
   <div class="wrap">
     <h2 class="head head-l" data-react data-split>Nine people, ${soft('one river view.')}</h2>
