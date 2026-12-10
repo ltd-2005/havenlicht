@@ -16,7 +16,10 @@ const settle = (img) => new Promise((res) => {
 
 function fitSizes(img) {
   const frame = img.closest('.ph') || img.parentElement;
-  const w = Math.ceil(frame.getBoundingClientRect().width || frame.offsetWidth || 0);
+  let w = Math.ceil(frame.getBoundingClientRect().width || frame.offsetWidth || 0);
+  // Silo panels grow when opened, so ask for the open width, not the narrow resting one.
+  const row = img.closest('.silo-row');
+  if (row && matchMedia('(min-width: 901px)').matches) w = Math.max(w, Math.ceil(row.offsetWidth * 0.46));
   if (w < 8) return;
   const s = `${w}px`;
   img.sizes = s;
@@ -31,7 +34,16 @@ function fetchNow(img) {
   return img._ahead;
 }
 
+// Copies made later (carousels, marquees) never went through settle(), so mark any photo that has loaded.
+const markLoaded = (img) => { if (img.complete && img.naturalWidth) img.classList.add('ok'); else settle(img); };
+document.addEventListener('load', (e) => { if (e.target.matches?.('img[data-photo]')) e.target.classList.add('ok'); }, true);
+document.addEventListener('error', (e) => { if (e.target.matches?.('img[data-photo]')) e.target.classList.add('ok'); }, true);
+
 export function initPhotos() {
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n.nodeType !== 1) return;
+    (n.matches('img[data-photo]') ? [n] : n.querySelectorAll('img[data-photo]:not(.ok)')).forEach(markLoaded);
+  }))).observe(document.body, { childList: true, subtree: true });
   const all = $$('img[data-photo]');
   all.forEach((img) => { if (img.loading !== 'lazy') settle(img); });
   const lazy = all.filter((img) => img.loading === 'lazy');

@@ -25,10 +25,10 @@ Two hero files are special: `hero-sky` (16:9 photo of a sky or building) replace
 | `hire-the-grading-room` | The grading room | 3:4 |
 | `hire-camera-kit` | Camera kit | 3:4 |
 | `silo-roof` | The roof camera | 3:4 |
+| `hero-sky` | Sky over the Maashaven | 16:9 |
 | `de-nachtpont-wide` | De Nachtpont: the ferry | 4:5 |
 | `statement-3` | Harbour | 2:1 |
 | `showreel` | River | 2:1 |
-| `hero-sky` | Sky | 2:1 |
 | `statement-1` | The deck of the Hendrika, 2009 | 4:5 |
 | `statement-2` | The silo from the water | 1:1 |
 | `footer-maas` | The Maas at dusk from the silo roof | 21:9 |
