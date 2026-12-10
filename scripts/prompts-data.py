@@ -282,3 +282,55 @@ PILLS = {
 }
 for s in S:
     if s['key'] in PILLS: s['pill'] = PILLS[s['key']]
+
+# ---------------------------------------------------------------- 60-photo budget (2026-12-10)
+# The site shows 60 photos, each at most twice across all pages. Keep only the slots the build still uses
+# and describe where each one now appears.
+import json as _json, os as _os
+_uses = _json.load(open(_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__ if '__file__' in globals() else 'scripts/x'))), 'docs', 'image-uses.json')))
+_keep = set(_uses) | {'hero-camera'}
+S[:] = [s for s in S if s['key'] in _keep]
+_by = {s['key']: s for s in S}
+def _set(key, **kw): _by[key].update(kw)
+
+_set('hero-sky', where='Home page hero: full-screen background behind the headline and the camera (a tall portrait screen on phones); also a 2:1 pill in the home page story sentence.', pill='the word "sky" in the home page sentence "a sky over our own roof"')
+_set('de-nachtpont-wide', where='Home page closing scene: starts as a small window between two words and grows to fill the whole screen, with a headline over the left side (a tall portrait screen on phones); also the small 4:5 print in the home page hero.', people=True,
+     subject=_by['de-nachtpont-wide']['subject'] + ' A handful of passengers stand at the ferry rail as tiny dark silhouettes, seen from far away with their backs half turned.')
+_set('showreel', cap='A river running dry', where='Home page: the poster frame of the showreel video window (16:9); also a 2:1 pill in the home page story sentence.',
+     subject='The river Rhine in a summer drought, shot like a still from our showreel: a wide pale sandbank where the water should be, a thin channel of brown water, a moored empty barge sitting low and tilted on the mud, cracked dry mud in the foreground, hazy bleached sky.',
+     comp='Seen from a high riverbank at an angle, the channel curving from the lower left toward the upper right, the barge slightly right of centre in the middle band so it reads in the pill crop; the far bank soft in heat haze.',
+     pill='the word "river" in the home page sentence "a river running dry"')
+_set('statement-1', cap='The deck of the Hendrika, 2009', where='Home page story section: the large 4:5 photo, tilted slightly, with a hard offset shadow; also a 2:1 pill in the work page marquee.', people=False,
+     subject='The wet deck of the Hendrika, a small old Dutch shrimp cutter, at its winter quay in 2009: nets heaped on the deck, rusted winches, a worn yellow oilskin jacket hung on a hook, and a battered 16mm film camera in an open case on a coil of rope, grey North Sea light.',
+     comp='Seen from the wheelhouse step at a three-quarter angle, the camera case slightly right of centre in the middle band, the deck rail running diagonally from the lower left, the sea a soft grey band behind; nothing mirrored, one net spilling over the edge.',
+     pill='the space between the film names "IJsgang" and "Tegenwind" in the work page marquee')
+_set('statement-2', where='Home page story section: a small 1:1 photo; also the wide 21:9 header photo of the studio page.', pill=None,
+     comp='Silo shot from low on the water at a three-quarter angle, the main tower block just right of centre, its top cut by the frame, a moored barge cutting into the lower left. Keep the building inside the middle 45% of the height so the wide studio header crop keeps it.')
+_set('statement-3', where='Home page story section: a 4:5 photo set behind the others; also a 2:1 pill in the home page story sentence.', pill='the word "harbour" in the home page sentence "a harbour at night"')
+_set('footer-maas', where='Home page footer: picture in an arched 21:9 window (top corners cut in a half circle), slowly panning and zooming; large white headline words overlap the top left and bottom right; on phones it is cut to 4:5. Also a 2:1 pill in the studio page team marquee.',
+     pill='the space between the names "Yara" and "Tjeerd" in the studio page marquee')
+for _k in ('hire-stage-one', 'hire-the-grading-room', 'hire-camera-kit'):
+    _set(_k, where='Home page silo panels (3:4, narrow until hovered) and the studio page hire list (16:9).', pill=None)
+_set('silo-roof', where='Home page silo panels (3:4, narrow until hovered); also a 2:1 pill in the contact page marquee.', pill='the space between the words "Stage hire" and "Press" in the contact page marquee')
+
+_disc = {'maren-okkerse': 'Features', 'sem-veldhuis': 'Documentary', 'yara-doesburg': 'Series', 'noor-el-idrissi': 'Commissions', 'ricardo-martis': 'Shorts'}
+_proc = {'tjeerd-halsema': 'Develop', 'daan-oosterhout': 'Shoot', 'fenna-kooistra': 'Finish'}
+for _k, _s in _by.items():
+    if not _k.startswith('team-'): continue
+    _n = _k[5:]
+    _second = (f'the home page "Five kinds of film" panel (16:10), as the picture for {_disc[_n]}' if _n in _disc else f'the studio page process cards (4:3), as the picture for the {_proc[_n]} step')
+    _s['where'] = f'Studio page team grid: a 4:5 card that tilts in 3D on hover, with a short bio sliding up over the bottom third. Also {_second}.'
+_set('team-tjeerd-halsema', subject='A man in his fifties with grey hair and glasses pushed up on his head, editor, pinning handwritten index cards with scene notes onto a large corkboard wall in the dim editing room, a monitor glowing to one side. Candid working moment in the Havenlicht studio, a converted grain silo in Rotterdam.')
+_set('team-daan-oosterhout', subject='A man in his thirties in a wool sweater with headphones on, sound recordist, holding a boom microphone with a furry windshield on a long pole over a small location shoot on a wet Rotterdam quay at dusk. Candid working moment of the Havenlicht crew.')
+
+_spec1 = {'zoutwater': 'Zeiss 25mm, nothing else', 'de-stille-kade': 'Cooke Xtal Express anamorphic', 'beton': 'Tilt-shift 24mm and 45mm', 'ijsgang': 'Prime 65 S, 35mm to 150mm',
+          'tegenwind': 'FPV drone, 1 m off the road', 'laagwater': 'Angénieux zooms up to 290mm', 'wolkenveld': '3,153,600 captured', 'de-nachtpont': 'Hawk anamorphic, vintage 74'}
+for _f in FILM_LOOK:
+    _t = FILM_LOOK[_f][0].split(' (')[0]
+    for _x in ('cover', 'still-1', 'still-2', 'still-3'): _by[f'{_f}-{_x}']['pill'] = None
+    _set(f'{_f}-cover', where=f'{_t}: the full-screen header of its film page (a tall portrait screen on phones) and its card in the home page film strip.')
+    _set(f'{_f}-still-1', where=f'{_t}: its card on the work page, and still 1 of 3 in the film page stills carousel (opens full screen on click).')
+    _set(f'{_f}-still-2', where=f'{_t} film page: still 2 of 3 in the stills carousel, and the tall 3:4 picture beside the story chapter.')
+    _set(f'{_f}-still-3', where=f'{_t} film page: still 3 of 3 in the stills carousel, and the 4:5 picture beside the logline under the story.')
+    _set(f'{_f}-bts-1', cap=f'{_t}: behind the scenes', where=f'{_t} film page: the wide 16:9 behind-the-scenes picture under the story; also a 2:1 pill in the film page marquee.',
+         pill=f'the words "{_spec1[_f]}" in the film page marquee', people=False)

@@ -334,3 +334,16 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .motion .btn:active, .motion .round:active, .motion .chip:active { transform: translate(0, 0); box-shadow: 0 0 0 0 var(--btn-shadow); transition-duration: .08s; }
 .round:hover { background: var(--sky); color: var(--ink); }
 .round-sky:hover { background: #fff; }
+
+/* ---------- 60-photo budget: sections that now work in type alone ---------- */
+.banner-plain { min-height: clamp(320px, 54vh, 580px); background: var(--tx-night, none) center / var(--tx-night-size, 900px 900px), #12263b; }
+.banner-plain::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, rgba(47, 108, 174, .35), transparent 55%); }
+.voices-h { grid-column: 1 / span 9; }
+.voices-q { grid-column: 3 / span 10; }
+.vq blockquote p { font-size: clamp(1.25rem, 2vw, 2rem); max-width: 26ch; }
+.crew-card { margin-top: 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.crew-n { margin-top: 0; font-size: clamp(1.3rem, 2vw, 2rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.crew-r { margin-top: 6px; }
+.crew-link:hover .crew-n { font-weight: 700; }
+.rel-card { padding-top: 22px; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .crew-card { margin-top: 0; } }

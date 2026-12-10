@@ -92,7 +92,7 @@ export function initSilo() {
 // ---------- festival circuit: a preview follows the pointer with a little lag and tilt ----------
 export function initCircuit() {
   const sec = $('[data-circuit]');
-  if (!sec) return;
+  if (!sec || !$('[data-circ-float]', sec)) return;
   const fl = $('[data-circ-float]', sec), stack = $('.circ-stack', fl), rows = $$('[data-circ]', sec);
   if (!finePointer || reduced) { fl.remove(); return; }
   const xTo = gsap.quickTo(fl, 'x', { duration: 0.7, ease: 'power3.out' });
@@ -120,13 +120,13 @@ export function initFootReveal() {
   const img = $('[data-foot-img]', f), lines = $$('[data-fb]', f);
   if (reduced) return;
   gsap.set(f, { '--iris': '18%' });
-  gsap.timeline({ scrollTrigger: { trigger: f, start: 'top bottom', end: 'top 15%', scrub: 0.6 } })
-    .to(f, { '--iris': '150%', ease: 'none' }, 0)
-    .fromTo($('.foot-pan', img), { scale: 1.35 }, { scale: 1, ease: 'none' }, 0)
+  const tl = gsap.timeline({ scrollTrigger: { trigger: f, start: 'top bottom', end: 'top 15%', scrub: 0.6 } });
+  if (img) tl.fromTo($('.foot-pan', img), { scale: 1.35 }, { scale: 1, ease: 'none' }, 0);
+  tl.to(f, { '--iris': '150%', ease: 'none' }, 0)
     .fromTo(lines[0], { xPercent: -40 }, { xPercent: 0, ease: 'none' }, 0)
     .fromTo(lines[1], { xPercent: 30 }, { xPercent: 0, ease: 'none' }, 0)
     .fromTo(lines[2], { xPercent: -25 }, { xPercent: 0, ease: 'none' }, 0);
-  if (finePointer) {
+  if (finePointer && img) {
     const pan = $('.foot-pan', img);
     const xTo = gsap.quickTo(pan, 'xPercent', { duration: 1.2, ease: 'power3.out' });
     const yTo = gsap.quickTo(pan, 'yPercent', { duration: 1.2, ease: 'power3.out' });

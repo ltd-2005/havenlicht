@@ -161,13 +161,14 @@ export function initQuotes() {
   const show = (j, d) => {
     const old = imgs[i];
     i = j;
-    if (reduced) { place(); imgs.forEach((m, k) => m.classList.toggle('is-on', k === i)); return; }
+    if (reduced) { place(); if (!imgs.length) return; imgs.forEach((m, k) => m.classList.toggle('is-on', k === i)); return; }
     const vis = shown();
     gsap.to(vis, { y: -24 * d, autoAlpha: 0, duration: 0.4, ease: 'power2.in', stagger: 0.05, onComplete: () => {
       gsap.set(vis, { clearProps: 'all' });
       place();
       gsap.fromTo(shown(), { y: 36 * d, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.09, ease: 'expo.out' });
     } });
+    if (!imgs.length) return;
     old.classList.remove('is-on'); imgs[i].classList.add('is-on');
     gsap.fromTo(imgs[i], { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power4.inOut' });
     gsap.fromTo(imgs[i].querySelector('.ph'), { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' });
