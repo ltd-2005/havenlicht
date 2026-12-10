@@ -15,12 +15,14 @@ import * as S from './js/sections.js';
 import * as C from './js/scenes.js';
 import { runWelcome } from './js/welcome.js';
 import * as E from './js/effects.js';
+import { initPhotos } from './js/images.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 history.scrollRestoration = 'manual';
 
 async function boot() {
   const smooth = initSmooth();
+  initPhotos(); // start fetching photos during the welcome screen
   initRoll();
   initMagnetic();
   initFollow();

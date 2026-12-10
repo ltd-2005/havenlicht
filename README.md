@@ -27,6 +27,10 @@ Every image is a tinted placeholder until a file with its slot name exists in `p
 
 Two hero files are special: `hero-sky` replaces the drawn sky, and `hero-camera.png` (a transparent cut-out of a cinema camera, side view) replaces the drawn camera.
 
+### The real photos (December 2026)
+
+The cleaned originals live in `photos/masters/`, named by prompt number (`12-silo-roof.jpg`). The Gemini corner mark was painted out with nearby texture (no crop), the hero camera is a transparent PNG cut-out, and the four textures tile without seams. `python3 scripts/make-photos.py [--force] [slot ...]` turns them into `public/img/photos/` (AVIF at 480/800/1200/1600/full width, WebP at 800 and full width, quality picked per photo by SSIM >= 0.97) and `public/img/photos.json`, which `gen.mjs` reads for sizes, tints and the tiny blurred preview. `src/js/images.js` starts every photo when it is within 2.5 screens and loads the rest in the background after the page has loaded, nearest first. To replace a photo, drop the new master in `photos/masters/` with the same name and run the script for that slot.
+
 ## Edit the content
 
 Change text, films, team, prices or FAQ in `src/data.js`. Page layouts are in `scripts/gen.mjs`, styles in `src/styles/main.css` (design tokens at the top), motion in `src/js/`.
