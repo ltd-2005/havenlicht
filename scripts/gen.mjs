@@ -37,15 +37,30 @@ const imgFile = (key) => {
   }
   return null;
 };
+// Web photos built by scripts/make-photos.py: AVIF and WebP at several widths, with a tiny preview and two tints each.
+const PHOTOS = fs.existsSync(path.join(IMG_DIR, 'photos.json')) ? JSON.parse(fs.readFileSync(path.join(IMG_DIR, 'photos.json'), 'utf8')) : {};
+const srcset = (key, ext) => PHOTOS[key][ext === 'webp' ? 'webp' : 'widths'].map((w) => `{{R}}img/photos/${key}-${w}.${ext} ${w}w`).join(', ');
+const midWidth = (key) => { const ws = PHOTOS[key].widths; return ws.find((w) => w >= 800) || ws[ws.length - 1]; };
+let preloads = []; // eager photos of the page being built, preloaded from <head>
+function picture(key, alt, { eager = false, sizes = '(max-width: 900px) 100vw, 60vw', cls = '' } = {}) {
+  const P = PHOTOS[key];
+  if (eager) preloads.push({ key, sizes });
+  return `<picture><source type="image/avif" srcset="${srcset(key, 'avif')}" sizes="${sizes}"><source type="image/webp" srcset="${srcset(key, 'webp')}" sizes="${sizes}"><img${cls ? ` class="${cls}"` : ''} src="{{R}}img/photos/${key}-${PHOTOS[key].webp[0]}.webp" alt="${esc(alt)}" width="${P.w}" height="${P.h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-photo></picture>`;
+}
 const slots = []; // collected for public/img/SLOTS.md
 let curPage = ''; const where = {};
 const shown = {}; // how many times each photo appears across all pages
 const uses = {}; // every shape each slot is shown in, for docs/image-uses.json and the prompt builder
-function ph(key, label, tints, ratio = '3/2', { eager = false, alt, tag = 'div' } = {}) {
+function ph(key, label, tints, ratio = '3/2', { eager = false, alt, tag = 'div', sizes: sz } = {}) {
   shown[key] = (shown[key] || 0) + 1; (where[key] ??= []).push(curPage);
   (uses[key] ??= []).includes(ratio) || uses[key].push(ratio);
   if (!slots.find((s) => s.key === key)) slots.push({ key, label, ratio });
   const file = imgFile(key);
+  if (PHOTOS[key]) {
+    const P = PHOTOS[key];
+    const sizes = sz || (tag === 'span' ? '240px' : eager ? '100vw' : '(max-width: 900px) 100vw, 60vw');
+    return `<${tag} class="ph has-img" style="--a:${P.tints[0]};--b:${P.tints[1]};--r:${ratio}${P.lqip ? `;background-image:url(${P.lqip})` : ''}">${picture(key, alt || label, { eager, sizes })}</${tag}>`;
+  }
   const style = `--a:${tints[0]};--b:${tints[1]};--r:${ratio}`;
   if (file) {
     return `<${tag} class="ph has-img" style="${style}"><img src="{{R}}img/${file}" alt="${esc(alt || label)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></${tag}>`;
@@ -255,10 +270,15 @@ function footer(withPhoto = false) {
 
 
 // Real texture photos replace the drawn ones as soon as they are saved in public/img (see docs/image-prompts.md).
-const TEX = { 'tex-paper': ['--tx-paper', '900px 900px'], 'tex-cloth': ['--tx-cloth', '640px 640px'], 'tex-reed': ['--tx-reed', '1200px auto'], 'tex-night': ['--tx-night', '900px 900px'] };
+const TEX = { 'tex-paper': ['--tx-paper', '900px 900px'], 'tex-cloth': ['--tx-cloth', '1280px 1280px'], 'tex-reed': ['--tx-reed', '900px auto'], 'tex-night': ['--tx-night', '900px 900px'] };
 function texStyle(R) {
-  const css = Object.entries(TEX).map(([key, [v, size]]) => { const f = imgFile(key); return f ? `${v}:url(${R}img/${f});${v}-size:${size};` : ''; }).join('');
-  return css ? `<style>:root{${css}}</style>` : '';
+  const css = Object.entries(TEX).map(([key, [v, size]]) => {
+    const P = PHOTOS[key];
+    // The variable is used inside the built stylesheet in /assets, so the path is relative to that folder.
+    if (P) { const f = `../img/photos/${key}-${P.w}`; return `${v}:image-set(url(${f}.avif) type("image/avif"), url(${f}.webp) type("image/webp"));${v}-size:${size};`; }
+    const f = imgFile(key); return f ? `${v}:url(${R}img/${f});${v}-size:${size};` : '';
+  }).join('');
+  return css ? `<style>html:root{${css}}</style>` : '';
 }
 
 function page({ file, title, desc, current = '', body, bodyClass = '', style = '' }) {
@@ -284,6 +304,7 @@ function page({ file, title, desc, current = '', body, bodyClass = '', style = '
 <script>(function(d){d.classList.replace('no-js','js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('hl-cut'))d.classList.add('is-cut')}catch(e){}if(!d.classList.contains('is-cut'))d.classList.add('is-welcome')})(document.documentElement)</script>
 <script type="module" src="/src/main.js"></script>
 ${texStyle(R)}
+${preloads.map((p) => `<link rel="preload" as="image" type="image/avif" imagesrcset="${srcset(p.key, 'avif').replaceAll('{{R}}', R)}" imagesizes="${p.sizes}" fetchpriority="high">`).join('\n')}
 </head>
 <body class="${bodyClass}"${style ? ` style="${style}"` : ''} id="top">
 <div class="welcome" aria-hidden="true" data-welcome>
@@ -413,7 +434,7 @@ function home() {
 
   const body = `
 <section class="hero" data-theme="dark" data-hero>
-  <div class="hero-layer hero-sky" data-depth="2">${imgFile('hero-sky') ? ph('hero-sky', 'Sky over the Maashaven', ['#5f8fbf', '#1f3f66'], '16/9', { eager: true }) : '<div class="sky-fill"></div>'}</div>
+  <div class="hero-layer hero-sky" data-depth="2">${PHOTOS['hero-sky'] || imgFile('hero-sky') ? ph('hero-sky', 'Sky over the Maashaven', ['#5f8fbf', '#1f3f66'], '16/9', { eager: true }) : '<div class="sky-fill"></div>'}</div>
   <div class="hero-layer hero-clouds far" data-depth="6" aria-hidden="true"><svg><filter id="cf"><feTurbulence type="fractalNoise" baseFrequency=".0032 .009" numOctaves="5" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.3 0 0 0 -1.02"/></filter><rect width="100%" height="100%" filter="url(#cf)"/></svg></div>
   <div class="hero-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="hero-wm hero-layer" data-depth="9" aria-hidden="true">Havenlicht</div>
@@ -423,7 +444,7 @@ function home() {
   </h1>
   <div class="hero-layer hero-clouds near" data-depth="20" aria-hidden="true"><svg><filter id="cn"><feTurbulence type="fractalNoise" baseFrequency=".0026 .008" numOctaves="5" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.5 0 0 0 -1.35"/></filter><rect width="100%" height="100%" filter="url(#cn)"/></svg></div>
   <div class="hero-layer hero-camera" data-depth="40" data-cam>
-    ${imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
+    ${PHOTOS['hero-camera'] ? picture('hero-camera', '', { eager: true, sizes: '(max-width: 900px) 92vw, 62vw' }) : imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
   </div>
   <a class="hero-polaroid hero-layer" data-depth="30" href="${filmHref(nacht)}" data-hero-in>
     ${ph('de-nachtpont-wide', 'De Nachtpont: the ferry', nacht.tints, '4/5')}
@@ -1087,7 +1108,7 @@ function notFound() {
 }
 
 // ---------- run ----------
-const at = (n, fn) => { curPage = n; return fn(); };
+const at = (n, fn) => { curPage = n; preloads = []; return fn(); };
 const files = [at('home', home), at('work', work), ...films.map((f, i) => at(f.slug, () => film(f, i))), at('studio', studioPage), at('contact', contact), at('404', notFound)];
 fs.mkdirSync(IMG_DIR, { recursive: true });
 const list = slots.map((s) => `| \`${s.key}\` | ${s.label} | ${s.ratio.replace('/', ':')} |`).join('\n');

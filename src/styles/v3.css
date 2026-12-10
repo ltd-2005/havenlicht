@@ -10,11 +10,11 @@
   --tx-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.007' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .72 0 0 0 0 .92 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 [data-theme='light'] { background-color: var(--bg); background-image: var(--tex, linear-gradient(transparent, transparent)), var(--tx-paper); background-size: var(--tex-size, auto), var(--tx-paper-size, 560px 560px); }
-.tx-cloth { --tex: var(--tx-cloth, repeating-linear-gradient(90deg, rgba(156, 196, 234, .12) 0 40px, transparent 40px 80px), repeating-linear-gradient(0deg, rgba(156, 196, 234, .12) 0 40px, transparent 40px 80px)); --tex-size: var(--tx-cloth-size, auto); }
+.tx-cloth { --tex: linear-gradient(rgb(247 249 251 / .76), rgb(247 249 251 / .76)), var(--tx-cloth, repeating-linear-gradient(90deg, rgba(156, 196, 234, .12) 0 40px, transparent 40px 80px), repeating-linear-gradient(0deg, rgba(156, 196, 234, .12) 0 40px, transparent 40px 80px)); --tex-size: auto, var(--tx-cloth-size, auto); }
 .tx-dots { --tex: radial-gradient(circle at 2px 2px, rgba(47, 108, 174, .16) 1.2px, transparent 1.8px); --tex-size: 24px 24px; }
 .tx-ruled { --tex: repeating-linear-gradient(180deg, transparent 0 39px, rgba(47, 108, 174, .09) 39px 40px); }
 .tx-reed { position: relative; isolation: isolate; }
-.tx-reed::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--tx-reed) 0 100% / var(--tx-reed-size, 600px 400px) repeat-x; -webkit-mask-image: linear-gradient(0deg, #000, transparent 45%); mask-image: linear-gradient(0deg, #000, transparent 45%); }
+.tx-reed::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--tx-reed) 0 100% / var(--tx-reed-size, 600px 400px) repeat-x; -webkit-mask-image: linear-gradient(0deg, #000, transparent 45%); mask-image: linear-gradient(0deg, #000, transparent 45%); opacity: .42; }
 
 /* ---------- dark zone: --dk runs 0 to 1 with scroll; every colour inside mixes between day and night ---------- */
 .dz { --dk: 0; --p: calc(var(--dk) * 100%); position: relative; isolation: isolate;
@@ -389,3 +389,9 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .kin { transform: skewX(calc(var(--kv, 0) * -5deg)) scaleY(calc(1 + max(var(--kv, 0), var(--kv, 0) * -1) * .12)); transform-origin: 0 100%; }
 @media (prefers-reduced-motion: reduce) { .kin { transform: none; } .ph.pan { scale: none; translate: none; } }
 @media (max-width: 900px) { .voices-h, .voices-q { grid-column: 1 / -1; } }
+
+/* Real photos: a tiny blurred preview sits under each one, and the photo fades in once it has loaded and decoded. */
+.ph.has-img { background-size: cover; background-position: center; }
+.js .ph img[data-photo] { opacity: 0; transition: opacity .5s ease-out; }
+.js .ph img[data-photo].ok { opacity: 1; }
+.hero-camera picture { display: block; }
