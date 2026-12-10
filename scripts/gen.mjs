@@ -400,6 +400,8 @@ function home() {
     ...facilities.map((f) => ({ ...f, key: `hire-${slugify(f.title)}` })),
     { title: 'The roof camera', text: 'An Alexa Mini on a weatherproof head on the silo roof, recording the Maashaven every day since 2020. **Wolkenveld** was cut from it.', price: 'Not for hire', tints: ['#8db8e2', '#2c4f73'], key: 'silo-roof' },
   ];
+  // The hero title is drawn twice: solid behind the camera, and as an outline on top of it, so covered letters still read.
+  const heroLines = '<span class="ht-l">Cinema from</span><span class="ht-l">the harbour</span><span class="ht-l soft">of Rotterdam</span>';
   const siloPanels = silo.map((f, i) => `
       <li class="silo-p${i === 0 ? ' is-open' : ''}" data-silo-p tabindex="0">
         <div class="silo-img">${ph(f.key, f.title, f.tints, '3/4')}</div>
@@ -440,12 +442,13 @@ function home() {
   <div class="hero-wm hero-layer" data-depth="9" aria-hidden="true">Havenlicht</div>
   <h1 class="hero-title hero-layer" data-depth="14">
     <span class="sr-only">Havenlicht: cinema from the harbour of Rotterdam</span>
-    <span class="ht" aria-hidden="true" data-react="hero"><span class="ht-l">Cinema from</span><span class="ht-l">the harbour</span><span class="ht-l soft">of Rotterdam</span></span>
+    <span class="ht" aria-hidden="true" data-react="hero">${heroLines}</span>
   </h1>
   <div class="hero-layer hero-clouds near" data-depth="20" aria-hidden="true"><svg><filter id="cn"><feTurbulence type="fractalNoise" baseFrequency=".0026 .008" numOctaves="5" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.5 0 0 0 -1.35"/></filter><rect width="100%" height="100%" filter="url(#cn)"/></svg></div>
   <div class="hero-layer hero-camera" data-depth="40" data-cam>
-    ${PHOTOS['hero-camera'] ? picture('hero-camera', '', { eager: true, sizes: '(max-width: 900px) 92vw, 62vw' }) : imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
+    ${PHOTOS['hero-camera'] ? picture('hero-camera', '', { eager: true, sizes: '(max-width: 900px) 100vw, 58vw' }) : imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
   </div>
+  <div class="hero-title hero-title-line hero-layer" data-depth="14" aria-hidden="true"><span class="ht" data-react="hero">${heroLines}</span></div>
   <a class="hero-polaroid hero-layer" data-depth="30" href="${filmHref(nacht)}" data-hero-in>
     ${ph('de-nachtpont-wide', 'De Nachtpont: the ferry', nacht.tints, '4/5')}
     <span class="pol-cap">De Nachtpont, in cinemas</span>
