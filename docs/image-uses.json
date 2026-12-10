@@ -1,0 +1,458 @@
+{
+ "zoutwater-cover": [
+  "4/5",
+  "2/1",
+  "4/3",
+  "16/10",
+  "16/9",
+  "3/2"
+ ],
+ "de-stille-kade-cover": [
+  "16/10",
+  "2/1",
+  "4/3",
+  "4/5",
+  "3/2",
+  "16/9"
+ ],
+ "beton-cover": [
+  "2/3",
+  "4/3",
+  "4/5",
+  "2/1",
+  "3/2",
+  "16/9"
+ ],
+ "ijsgang-cover": [
+  "1/1",
+  "2/1",
+  "4/3",
+  "16/9",
+  "3/2"
+ ],
+ "tegenwind-cover": [
+  "3/2",
+  "4/3",
+  "2/1",
+  "16/9"
+ ],
+ "laagwater-cover": [
+  "3/4",
+  "4/3",
+  "2/1",
+  "3/2",
+  "16/9"
+ ],
+ "wolkenveld-cover": [
+  "4/5",
+  "2/1",
+  "4/3",
+  "1/1",
+  "3/2",
+  "16/9"
+ ],
+ "de-nachtpont-cover": [
+  "5/4",
+  "2/1",
+  "4/3",
+  "16/10",
+  "3/2",
+  "16/9"
+ ],
+ "discipline-features": [
+  "16/10"
+ ],
+ "discipline-documentary": [
+  "16/10"
+ ],
+ "discipline-series": [
+  "16/10"
+ ],
+ "discipline-commissions": [
+  "16/10"
+ ],
+ "discipline-shorts": [
+  "16/10"
+ ],
+ "voice-1": [
+  "1/1"
+ ],
+ "voice-2": [
+  "1/1"
+ ],
+ "voice-3": [
+  "1/1"
+ ],
+ "voice-wide-1": [
+  "4/5"
+ ],
+ "voice-wide-2": [
+  "4/5"
+ ],
+ "voice-wide-3": [
+  "4/5"
+ ],
+ "de-stille-kade-still-1": [
+  "2/1",
+  "16/10",
+  "16/9"
+ ],
+ "ijsgang-still-1": [
+  "2/1",
+  "16/10",
+  "16/9"
+ ],
+ "laagwater-still-1": [
+  "2/1",
+  "16/10",
+  "16/9"
+ ],
+ "de-nachtpont-still-1": [
+  "2/1",
+  "16/10",
+  "16/9"
+ ],
+ "hire-stage-one": [
+  "3/4",
+  "16/9",
+  "2/1"
+ ],
+ "hire-the-grading-room": [
+  "3/4",
+  "16/9",
+  "2/1"
+ ],
+ "hire-camera-kit": [
+  "3/4",
+  "16/9",
+  "2/1"
+ ],
+ "silo-roof": [
+  "3/4",
+  "2/1"
+ ],
+ "team-maren-okkerse": [
+  "4/5"
+ ],
+ "team-sem-veldhuis": [
+  "4/5"
+ ],
+ "team-noor-el-idrissi": [
+  "4/5"
+ ],
+ "team-yara-doesburg": [
+  "4/5"
+ ],
+ "team-tjeerd-halsema": [
+  "4/5"
+ ],
+ "team-fenna-kooistra": [
+  "4/5"
+ ],
+ "team-daan-oosterhout": [
+  "4/5"
+ ],
+ "team-ricardo-martis": [
+  "4/5"
+ ],
+ "journal-1": [
+  "4/3"
+ ],
+ "journal-2": [
+  "4/5"
+ ],
+ "journal-3": [
+  "1/1"
+ ],
+ "hero-polaroid": [
+  "4/5"
+ ],
+ "pill-harbour": [
+  "2/1"
+ ],
+ "pill-river": [
+  "2/1"
+ ],
+ "pill-sky": [
+  "2/1"
+ ],
+ "statement-1": [
+  "4/5"
+ ],
+ "statement-3": [
+  "4/5",
+  "2/1"
+ ],
+ "statement-2": [
+  "1/1",
+  "2/1"
+ ],
+ "de-nachtpont-wide": [
+  "16/9"
+ ],
+ "showreel": [
+  "16/9"
+ ],
+ "footer-maas": [
+  "21/9"
+ ],
+ "cta-work": [
+  "16/9"
+ ],
+ "zoutwater-still-1": [
+  "16/10",
+  "2/1",
+  "16/9"
+ ],
+ "zoutwater-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "zoutwater-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "zoutwater-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "zoutwater-still-5": [
+  "4/5"
+ ],
+ "zoutwater-still-6": [
+  "3/2"
+ ],
+ "zoutwater-still-story": [
+  "3/4"
+ ],
+ "zoutwater-bts-1": [
+  "4/5"
+ ],
+ "zoutwater-bts-2": [
+  "4/3"
+ ],
+ "film-cta": [
+  "16/9"
+ ],
+ "de-stille-kade-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "de-stille-kade-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "de-stille-kade-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "de-stille-kade-still-5": [
+  "4/5"
+ ],
+ "de-stille-kade-still-6": [
+  "3/2"
+ ],
+ "de-stille-kade-still-story": [
+  "3/4"
+ ],
+ "de-stille-kade-bts-1": [
+  "4/5"
+ ],
+ "de-stille-kade-bts-2": [
+  "4/3"
+ ],
+ "beton-still-1": [
+  "16/10",
+  "2/1",
+  "16/9"
+ ],
+ "beton-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "beton-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "beton-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "beton-still-5": [
+  "4/5"
+ ],
+ "beton-still-6": [
+  "3/2"
+ ],
+ "beton-still-story": [
+  "3/4"
+ ],
+ "beton-bts-1": [
+  "4/5"
+ ],
+ "beton-bts-2": [
+  "4/3"
+ ],
+ "ijsgang-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "ijsgang-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "ijsgang-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "ijsgang-still-5": [
+  "4/5"
+ ],
+ "ijsgang-still-6": [
+  "3/2"
+ ],
+ "ijsgang-still-story": [
+  "3/4"
+ ],
+ "ijsgang-bts-1": [
+  "4/5"
+ ],
+ "ijsgang-bts-2": [
+  "4/3"
+ ],
+ "tegenwind-still-1": [
+  "16/10",
+  "2/1",
+  "16/9"
+ ],
+ "tegenwind-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "tegenwind-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "tegenwind-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "tegenwind-still-5": [
+  "4/5"
+ ],
+ "tegenwind-still-6": [
+  "3/2"
+ ],
+ "tegenwind-still-story": [
+  "3/4"
+ ],
+ "tegenwind-bts-1": [
+  "4/5"
+ ],
+ "tegenwind-bts-2": [
+  "4/3"
+ ],
+ "laagwater-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "laagwater-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "laagwater-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "laagwater-still-5": [
+  "4/5"
+ ],
+ "laagwater-still-6": [
+  "3/2"
+ ],
+ "laagwater-still-story": [
+  "3/4"
+ ],
+ "laagwater-bts-1": [
+  "4/5"
+ ],
+ "laagwater-bts-2": [
+  "4/3"
+ ],
+ "wolkenveld-still-1": [
+  "16/10",
+  "2/1",
+  "16/9"
+ ],
+ "wolkenveld-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "wolkenveld-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "wolkenveld-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "wolkenveld-still-5": [
+  "4/5"
+ ],
+ "wolkenveld-still-6": [
+  "3/2"
+ ],
+ "wolkenveld-still-story": [
+  "3/4"
+ ],
+ "wolkenveld-bts-1": [
+  "4/5"
+ ],
+ "wolkenveld-bts-2": [
+  "4/3"
+ ],
+ "de-nachtpont-still-2": [
+  "4/5",
+  "2/1"
+ ],
+ "de-nachtpont-still-3": [
+  "4/3",
+  "2/1"
+ ],
+ "de-nachtpont-still-4": [
+  "16/9",
+  "2/1"
+ ],
+ "de-nachtpont-still-5": [
+  "4/5"
+ ],
+ "de-nachtpont-still-6": [
+  "3/2"
+ ],
+ "de-nachtpont-still-story": [
+  "3/4"
+ ],
+ "de-nachtpont-bts-1": [
+  "4/5"
+ ],
+ "de-nachtpont-bts-2": [
+  "4/3"
+ ],
+ "process-develop": [
+  "4/3"
+ ],
+ "process-shoot": [
+  "4/3"
+ ],
+ "process-finish": [
+  "4/3"
+ ],
+ "studio-silo": [
+  "21/9",
+  "2/1"
+ ],
+ "cta-studio": [
+  "2/1",
+  "16/9"
+ ]
+}
