@@ -22,6 +22,7 @@ Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the site a
 Every image is a tinted placeholder until a file with its slot name exists in `public/img/`. The full list of slots, with what each should show and its aspect ratio, is in `docs/IMAGE-SLOTS.md` (written on every build).
 
 1. Save the photo as `public/img/<slot>.jpg` (or .webp, .avif, .png), for example `public/img/de-nachtpont-cover.jpg`.
+   A file may also start with its prompt number, for example `public/img/5-footer-maas.jpg`: the build ignores the number. Prompts for the background textures and the newer photos are in `docs/background-prompts.md`; texture files named `tex-paper`, `tex-cloth`, `tex-reed` and `tex-night` replace the drawn textures automatically.
 2. Run `npm run build` (or push; the workflow builds for you).
 
 Two hero files are special: `hero-sky` replaces the drawn sky, and `hero-camera.png` (a transparent cut-out of a cinema camera, side view) replaces the drawn camera.

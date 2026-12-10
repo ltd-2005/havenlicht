@@ -396,7 +396,7 @@ export function initStack() {
   if (cards.length < 2 || reduced) return;
   cards.forEach((c, i) => {
     if (i === cards.length - 1) return;
-    gsap.to($('.stack-in', c), { scale: 0.9, opacity: 0.45, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 15%', scrub: true } });
+    gsap.to($('.stack-in', c), { scale: 0.9, '--veil': 0.75, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 15%', scrub: true } });
   });
 }
 

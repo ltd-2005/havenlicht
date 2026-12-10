@@ -102,7 +102,7 @@ export function initCard3D(root = document) {
     el.addEventListener('pointerleave', () => {
       el.classList.remove('is-hot');
       rx(0); ry(0); z(0); sc(1); px(0); py(0); ps(1);
-      set('--sx', '0px'); set('--sy', '30px');
+      el.style.removeProperty('--sx'); el.style.removeProperty('--sy');
     });
   });
 }
