@@ -436,14 +436,14 @@ function home() {
   const body = `
 <section class="hero" data-theme="dark" data-hero>
   <div class="hero-layer hero-sky" data-depth="2">${PHOTOS['hero-sky'] || imgFile('hero-sky') ? ph('hero-sky', 'Sky over the Maashaven', ['#5f8fbf', '#1f3f66'], '16/9', { eager: true }) : '<div class="sky-fill"></div>'}</div>
-  <div class="hero-layer hero-clouds far" data-depth="6" aria-hidden="true"><svg><filter id="cf"><feTurbulence type="fractalNoise" baseFrequency=".0032 .009" numOctaves="5" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.3 0 0 0 -1.02"/></filter><rect width="100%" height="100%" filter="url(#cf)"/></svg></div>
+  <div class="hero-layer hero-clouds far" data-depth="6" aria-hidden="true"><div class="ct"><img src="{{R}}img/clouds-far.webp" alt="" width="2048" height="640" decoding="async"><img src="{{R}}img/clouds-far.webp" alt="" width="2048" height="640" decoding="async"></div></div>
   <div class="hero-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="hero-wm hero-layer" data-depth="9" aria-hidden="true">Havenlicht</div>
   <h1 class="hero-title hero-layer" data-depth="14">
     <span class="sr-only">Havenlicht: cinema from the harbour of Rotterdam</span>
     <span class="ht" aria-hidden="true" data-react="hero">${heroLines}</span>
   </h1>
-  <div class="hero-layer hero-clouds near" data-depth="20" aria-hidden="true"><svg><filter id="cn"><feTurbulence type="fractalNoise" baseFrequency=".0026 .008" numOctaves="5" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.5 0 0 0 -1.35"/></filter><rect width="100%" height="100%" filter="url(#cn)"/></svg></div>
+  <div class="hero-layer hero-clouds near" data-depth="20" aria-hidden="true"><div class="ct"><img src="{{R}}img/clouds-near.webp" alt="" width="2048" height="640" decoding="async"><img src="{{R}}img/clouds-near.webp" alt="" width="2048" height="640" decoding="async"></div></div>
   <div class="hero-layer hero-camera" data-depth="40" data-cam>
     ${PHOTOS['hero-camera'] ? picture('hero-camera', '', { eager: true, sizes: '(max-width: 900px) 100vw, 58vw' }) : imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
   </div>
