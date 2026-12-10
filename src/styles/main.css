@@ -34,10 +34,10 @@ html { scrollbar-width: none; }
 html::-webkit-scrollbar { display: none; }
 .sbar { position: fixed; top: 6px; bottom: 6px; right: 3px; z-index: 400; width: 10px; display: flex; justify-content: center; }
 .sbar::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(14, 22, 33, .10); border-radius: 2px; transition: width .3s var(--settle), margin .3s var(--settle); }
-.sbar-thumb { position: absolute; left: 50%; top: 0; width: 4px; margin-left: -2px; min-height: 40px; border-radius: 4px; background: rgba(14, 22, 33, .5); mix-blend-mode: difference; filter: invert(1); cursor: grab; transition: width .3s var(--settle), margin .3s var(--settle); will-change: transform; }
+.sbar-thumb { position: absolute; left: 50%; top: 0; width: 4px; margin-left: -2px; min-height: 40px; border-radius: 4px; background: rgba(14, 22, 33, .5); box-shadow: 0 0 0 1px rgba(255, 255, 255, .55); cursor: grab; transition: width .3s var(--settle), margin .3s var(--settle); will-change: transform; }
 .sbar:hover .sbar-thumb, .sbar.is-drag .sbar-thumb { width: 8px; margin-left: -4px; }
 .sbar.is-drag .sbar-thumb { cursor: grabbing; }
-body { margin: 0; font-family: var(--f-sans); font-weight: 400; font-size: clamp(1rem, .96rem + .2vw, 1.125rem); line-height: 1.6; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; font-family: var(--f-sans); font-weight: 400; font-size: clamp(1rem, .96rem + .2vw, 1.125rem); line-height: 1.6; color: var(--ink); background: var(--page) var(--grain) 0 0 / 192px 192px; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 em, i, cite, address, dfn, var { font-style: normal; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -120,8 +120,7 @@ p { max-width: 64ch; }
 .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .media { position: relative; overflow: hidden; background: var(--panel); }
 .media-in { transform: scale(1.14); will-change: transform; }
-.media .ph, .reel-img .ph { transition: filter .9s var(--settle), transform 1.1s var(--settle); filter: saturate(.86); }
-a:hover .media .ph, button:hover .media .ph, .media:hover .ph, a:hover .reel-img .ph { filter: saturate(1.1); }
+.media .ph, .reel-img .ph { transition: transform 1.1s var(--settle); }
 a:hover .media-in > .ph, button:hover .media-in > .ph, a:hover .reel-img .ph { transform: scale(1.045); }
 .vf { position: absolute; inset: 12px; z-index: 3; pointer-events: none; color: #fff; opacity: 0; transform: scale(1.08); transition: opacity .45s var(--quiet), transform .7s var(--settle); --c: 20px; --t: 2px;
   background:
@@ -133,7 +132,10 @@ a:hover .media-in > .ph, button:hover .media-in > .ph, a:hover .reel-img .ph { t
 .tilt-gloss { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .28), transparent 55%); opacity: 0; transition: opacity .5s var(--quiet); mix-blend-mode: soft-light; }
 [data-tilt]:hover > .tilt-gloss { opacity: 1; }
 
-/* ---------- chrome: curtain, grain, follow label ---------- */
+/* ---------- chrome: curtain, follow label ---------- */
+/* Film grain is a static tile painted into the page and light-section backgrounds (see v3.css). It used to be a screen-wide
+   animated overlay, which the browser had to blend over everything on every frame. */
+:root { --grain: url('./grain.png'); }
 .curtain { position: fixed; inset: 0; z-index: 150; background: var(--sky); color: var(--ink); pointer-events: none; transform: translateY(101%); visibility: hidden; }
 .curtain::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14vh; background: var(--sky); border-radius: 0 0 50% 50% / 0 0 100% 100%; }
 .is-cut .curtain { transform: none; visibility: visible; }
@@ -142,9 +144,6 @@ a:hover .media-in > .ph, button:hover .media-in > .ph, a:hover .reel-img .ph { t
 .curtain-rec { position: absolute; top: 28px; left: var(--m); display: flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; }
 .curtain-rec i, .hero-rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); display: inline-block; }
 .curtain-tc { position: absolute; bottom: 28px; right: var(--m); font-family: var(--f-mono); font-size: 12px; text-transform: none; }
-.grain { position: fixed; inset: -50%; z-index: 140; pointer-events: none; opacity: .075; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.motion .grain { animation: grain 1s steps(5) infinite; }
-@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-6%, 4%); } 40% { transform: translate(5%, -7%); } 60% { transform: translate(-3%, 8%); } 80% { transform: translate(7%, 2%); } 100% { transform: translate(0, 0); } }
 .follow { position: fixed; left: 0; top: 0; z-index: 130; pointer-events: none; display: none; }
 .has-follow .follow { display: block; }
 .follow-label { display: grid; place-items: center; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: var(--sky); color: var(--ink); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; transform: scale(0); transition: transform .45s var(--settle); box-shadow: none; }

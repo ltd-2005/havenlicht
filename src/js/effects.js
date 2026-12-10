@@ -52,11 +52,14 @@ export function initCursorPan() {
     if (ph.closest('[data-card3d], .foot-pan, .reel-img')) return; // these already move with the cursor
     const frame = ph.closest('.media, .gal-a, .gal-b, .ch-side-img, .stack-img, .hire-img, .silo-img, .fit-media, .fh-media, .grow-frame, .cr-slide, .person-card') || ph.parentElement;
     ph.classList.add('pan');
-    frame.addEventListener('pointermove', (e) => {
+    let mx = 0, my = 0, queued = false;
+    const write = () => { // one layout read and two writes per frame, however many pointer events came in
+      queued = false;
       const r = frame.getBoundingClientRect();
-      ph.style.setProperty('--px', `${(((e.clientX - r.left) / r.width) - 0.5) * -2.4}%`);
-      ph.style.setProperty('--py', `${(((e.clientY - r.top) / r.height) - 0.5) * -2.4}%`);
-    }, { passive: true });
+      ph.style.setProperty('--px', `${((((mx - r.left) / r.width) - 0.5) * -2.4).toFixed(2)}%`);
+      ph.style.setProperty('--py', `${((((my - r.top) / r.height) - 0.5) * -2.4).toFixed(2)}%`);
+    };
+    frame.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!queued) { queued = true; requestAnimationFrame(write); } }, { passive: true });
     frame.addEventListener('pointerleave', () => { ph.style.setProperty('--px', '0%'); ph.style.setProperty('--py', '0%'); });
   });
   // Page titles: the title and the picture behind it sit at two depths.
@@ -75,8 +78,10 @@ export function initGhosts() {
   if (finePointer) ghostHover(gs);
   if (reduced) { gs.forEach((g) => g.classList.add('is-still')); return; }
   gs.forEach((g) => {
-    gsap.fromTo(g, { yPercent: 40, '--gw': 70 }, {
-      yPercent: -40, '--gw': 125, ease: 'none',
+    // Widening is a horizontal scale on the compositor (it used to animate font-stretch, which re-laid-out and
+    // repainted these huge outlined glyphs on every scroll frame).
+    gsap.fromTo(g, { yPercent: 40, scaleX: 0.78, transformOrigin: '100% 50%' }, {
+      yPercent: -40, scaleX: 1.12, ease: 'none',
       scrollTrigger: { trigger: g.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
     });
   });
@@ -99,7 +104,9 @@ export function initKinetic(lenis) {
     const val = v.toFixed(3);
     if (val === last) return;
     last = val;
-    on.forEach((h) => h.style.setProperty('--kv', val));
+    const sk = `skewX(${(v * -5).toFixed(2)}deg) scaleY(${(1 + Math.abs(v) * 0.12).toFixed(3)})`;
+    // set the transform itself: an inherited custom property made every letter span in the heading restyle each frame
+    on.forEach((h) => { h.style.transform = v === 0 ? '' : sk; });
   });
 }
 
