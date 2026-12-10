@@ -1,16 +1,18 @@
 import './styles/main.css';
+import './styles/v3.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
 import { wait } from './js/env.js';
 import { initSmooth } from './js/smooth.js';
-import { initRoll, initMagnetic, initFollow, initTilt } from './js/pointer.js';
+import { initRoll, initMagnetic, initFollow, initTilt, initCard3D } from './js/pointer.js';
 import { initReact } from './js/react.js';
 import { initReveals } from './js/reveal.js';
 import { initHero, initFilmHero } from './js/hero.js';
 import { initNav } from './js/nav.js';
 import { initTransitions, lift } from './js/transitions.js';
 import * as S from './js/sections.js';
+import * as C from './js/scenes.js';
 import { runWelcome } from './js/welcome.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
@@ -31,11 +33,17 @@ async function boot() {
   const heroIntro = initHero() || initFilmHero();
   initReveals();
   initTilt();
+  initCard3D();
   initNav(smooth);
   S.initReelStrip();
   S.initGrow();
   S.initAccordions();
-  S.initMarquee();
+  C.initMarquees();
+  C.initDarkZone();
+  C.initCharts();
+  C.initSilo();
+  C.initCircuit();
+  C.initMap();
   S.initQuotes();
   S.initFit();
   S.initHoverList();
@@ -49,7 +57,10 @@ async function boot() {
   S.initStack();
   S.initForm();
   S.initFooter();
+  C.initFootReveal();
 
+  // Triggers are refreshed in page order so pinned scenes push everything after them correctly.
+  ScrollTrigger.sort();
   ScrollTrigger.refresh();
   if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) smooth.to(t); } else scrollTo(0, 0);
   await welcome;

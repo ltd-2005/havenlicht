@@ -21,13 +21,13 @@ export function initReveals(root = document) {
   // Heads: masked words rise in reading order, then a light sweep runs through the letters.
   $$('[data-split]', root).forEach((el) => {
     splitWords(el, { chars: el.hasAttribute('data-react') });
-    if (reduced) return;
+    if (reduced) { el.classList.add('is-revealed'); return; }
     const words = $$('.rw-in', el);
     gsap.set(words, { yPercent: 110 });
     ScrollTrigger.create({
       trigger: el, start: 'top 88%', once: true,
       onEnter: () => {
-        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04 });
+        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04, onComplete: () => el.classList.add('is-revealed') });
         if (el.hasAttribute('data-react')) gsap.delayedCall(0.5, () => sweep(el));
       },
     });
@@ -62,7 +62,7 @@ export function initReveals(root = document) {
   $$('[data-lines]', root).forEach((el) => {
     splitWords(el);
     el.classList.add('is-lines');
-    if (reduced) return;
+    if (reduced) { el.classList.add('is-revealed'); return; }
     const words = $$('.rw-in', el);
     gsap.set(words, { yPercent: 105 });
     ScrollTrigger.create({
@@ -74,6 +74,7 @@ export function initReveals(root = document) {
           if (t !== top) { top = t; line += 1; }
           gsap.to(w, { yPercent: 0, duration: 1, ease: 'expo.out', delay: Math.min(line, 8) * 0.07, clearProps: 'transform' });
         });
+        gsap.delayedCall(1.05 + Math.min(line, 8) * 0.07, () => el.classList.add('is-revealed'));
       },
     });
   });

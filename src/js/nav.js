@@ -5,15 +5,32 @@ import { $, $$, trapFocus } from './env.js';
 export function initNav(smooth) {
   const nav = $('[data-nav]');
   if (!nav) return;
-  const sections = $$('[data-theme]').filter((s) => !s.closest('[data-theme] [data-theme]'));
-  sections.forEach((s) => ScrollTrigger.create({
-    trigger: s, start: 'top 36px', end: 'bottom 36px',
-    onToggle: (self) => { if (self.isActive) nav.classList.toggle('on-light', s.dataset.theme === 'light'); },
-  }));
+  // Colour follows whatever section is under the nav right now, so jumps and pinned scenes never leave it wrong.
+  // Inside the dark zone the colour flips once the zone is more than half way to night.
+  let raf = 0;
+  const probe = () => {
+    raf = 0;
+    const hit = document.elementsFromPoint(innerWidth / 2, 36).find((e) => !nav.contains(e) && e.closest('[data-theme]') && !e.closest('.sbar, .grain, .follow'));
+    const sec = hit && hit.closest('[data-theme]');
+    if (!sec) return;
+    const zone = sec.closest('[data-dark-zone]');
+    const light = zone ? parseFloat(getComputedStyle(zone).getPropertyValue('--dk') || 0) < 0.5 : sec.dataset.theme === 'light';
+    nav.classList.toggle('on-light', light);
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(probe); };
+  ScrollTrigger.addEventListener('refresh', queue);
+  queue();
+  const hero = $('[data-hero], [data-film-hero]');
+  let edge = 40;
+  const measure = () => { edge = hero ? hero.offsetHeight - 80 : 40; };
+  measure();
+  ScrollTrigger.addEventListener('refresh', measure);
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: (self) => {
       const y = self.scroll();
+      nav.classList.toggle('is-scrolled', y > edge);
+      queue();
       if (y < 200 || self.direction === -1) nav.classList.remove('is-hidden');
       else if (self.getVelocity() > 400) nav.classList.add('is-hidden');
     },

@@ -47,7 +47,7 @@ export function initReelStrip() {
     }
     let centres = [];
     const measure = () => { centres = cards.map((c) => c.offsetLeft + c.offsetWidth / 2); };
-    const setters = cards.map((c) => ({ s: gsap.quickSetter(c.querySelector('.reel-link'), 'scale'), o: gsap.quickSetter(c.querySelector('.reel-link'), 'opacity') }));
+    const setters = cards.map((c) => ({ s: gsap.quickSetter(c.querySelector('.reel-link'), 'scale'), o: gsap.quickSetter(c.querySelector('.reel-link'), 'opacity'), y: gsap.quickSetter(c, 'y', 'px'), z: parseFloat(c.dataset.z) || 0 }));
     const dist = () => track.scrollWidth - innerWidth;
     const tw = gsap.to(track, {
       x: () => -dist(), ease: 'none',
@@ -62,7 +62,9 @@ export function initReelStrip() {
             const d = Math.abs(c + x - innerWidth / 2);
             if (d < bd) { bd = d; best = i; }
             const k = Math.min(1, d / innerWidth);
-            setters[i].s(1 - k * 0.12); setters[i].o(1 - k * 0.45);
+            setters[i].s(1 - k * 0.08); setters[i].o(1 - k * 0.35);
+            // each card drifts up or down at its own rate as the strip slides, so the row feels layered
+            setters[i].y(((c + x - innerWidth / 2) / innerWidth) * setters[i].z * 60);
           });
           if (cards[best].dataset.year !== odo.get()) odo.set(cards[best].dataset.year);
         },
@@ -394,7 +396,7 @@ export function initStack() {
   if (cards.length < 2 || reduced) return;
   cards.forEach((c, i) => {
     if (i === cards.length - 1) return;
-    gsap.to($('.stack-in', c), { scale: 0.9, opacity: 0.45, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 15%', scrub: true } });
+    gsap.to($('.stack-in', c), { scale: 0.9, '--veil': 0.75, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top 15%', scrub: true } });
   });
 }
 

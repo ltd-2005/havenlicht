@@ -3,7 +3,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { studio, films, team, disciplines, facilities, history, quotes, festivals, faq, enquiryTypes } from '../src/data.js';
+import { studio, films, team, disciplines, facilities, history, quotes, festivals, faq, enquiryTypes, selections, headcount, circuit, journal } from '../src/data.js';
+
+// Emphasis markup in the copy: **x** is bold in the accent colour, __x__ is bold only.
+const md = (v) => (typeof v === 'string'
+  ? v.replace(/\*\*(.+?)\*\*/g, '<strong class="k">$1</strong>').replace(/__(.+?)__/g, '<strong class="b">$1</strong>')
+  : Array.isArray(v) ? v.map(md) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([a, b]) => [a, md(b)])) : v);
+const plain = (v) => String(v).replace(/<[^>]+>/g, '');
+films.forEach((f, i) => { films[i] = md(f); });
+quotes.forEach((q, i) => { quotes[i] = md(q); });
+journal.forEach((j, i) => { journal[i] = md(j); });
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_DIR = path.join(ROOT, 'public', 'img');
@@ -19,8 +28,13 @@ const I = { arrow: icon('arrow-up-right'), right: icon('arrow-right'), left: ico
 
 // Real photo if one exists in public/img (any of these extensions), otherwise a tinted placeholder.
 const EXT = ['avif', 'webp', 'jpg', 'jpeg', 'png'];
+// A photo may be saved as key.ext or with its prompt number in front (5-footer-maas.jpg): the number is ignored.
+const imgFiles = fs.existsSync(IMG_DIR) ? fs.readdirSync(IMG_DIR) : [];
 const imgFile = (key) => {
-  for (const e of EXT) if (fs.existsSync(path.join(IMG_DIR, `${key}.${e}`))) return `${key}.${e}`;
+  for (const e of EXT) {
+    const hit = imgFiles.find((f) => f === `${key}.${e}` || new RegExp(`^\\d+-${key}\\.${e}$`).test(f));
+    if (hit) return hit;
+  }
   return null;
 };
 const slots = []; // collected for public/img/SLOTS.md
@@ -44,6 +58,58 @@ const k = (s) => `<strong class="k">${s}</strong>`;
 const btn = (href, label, { cls = '', ic = I.arrow, attrs = '' } = {}) =>
   `<a class="btn ${cls}" href="${href}" data-magnetic ${attrs}><span class="btn-fill" aria-hidden="true"></span><span class="btn-label" data-roll>${label}</span><span class="btn-ico">${ic}</span></a>`;
 const filmHref = (f) => `{{R}}work/${f.slug}.html`;
+
+const slugify = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
+const memberOf = (name) => team.find((t) => t.name === name);
+const andList = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+
+// Marquee: words mixed with small photo pills. Each word reserves its bold width so hovering never shifts the row.
+// items: strings, or { img: [key, label, tints] } for a photo pill
+function marquee(items, { label, cls = '', speed = 1, dir = 1 } = {}) {
+  const one = items.map((it) => (typeof it === 'string'
+    ? `<span class="mq-w" data-t="${esc(it)}">${it}</span>`
+    : `<span class="mq-pill">${ph(it.img[0], it.img[1], it.img[2], '2/1', { tag: 'span' })}</span>`)).join('');
+  return `
+<section class="mq ${cls}" data-theme="light" aria-label="${esc(label)}">
+  <div class="mq-track" data-marquee data-speed="${speed}" data-dir="${dir}"><div class="mq-set">${one}</div><div class="mq-set" aria-hidden="true">${one}</div></div>
+</section>`;
+}
+
+// Horizontal bar chart, values animate in when scrolled to.
+function barChart(rows, { title, hi = '' } = {}) {
+  const max = Math.max(...rows.map((r) => r.v));
+  return `<figure class="chart bars" data-bars>
+      <figcaption class="chart-t">${title}</figcaption>
+      <ul class="bars-list">${rows.map((r) => `
+        <li class="bar${r.slug === hi ? ' is-hi' : ''}" style="--v:${(r.v / max).toFixed(3)}"><span class="bar-l">${r.l}</span><span class="bar-track"><i class="bar-fill"></i></span><span class="bar-n" data-count>${r.v}</span></li>`).join('')}
+      </ul>
+    </figure>`;
+}
+
+// Line graph of studio headcount, drawn as an inline SVG.
+function lineChart() {
+  const W = 640, H = 300, L = 44, R = 20, T = 24, B = 40;
+  const x0 = headcount[0][0], x1 = headcount[headcount.length - 1][0];
+  const X = (y) => L + ((y - x0) / (x1 - x0)) * (W - L - R);
+  const Y = (v) => T + (1 - v / 10) * (H - T - B);
+  const pts = headcount.map(([y, v]) => [X(y), Y(v)]);
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const area = `${d} L${pts[pts.length - 1][0].toFixed(1)} ${Y(0)} L${pts[0][0].toFixed(1)} ${Y(0)} Z`;
+  const grid = [0, 2, 4, 6, 8, 10].map((v) => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 12}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  const years = [2009, 2013, 2017, 2021, 2026].map((y) => `<text x="${X(y)}" y="${H - 12}" text-anchor="middle">${y}</text>`).join('');
+  const dots = pts.map((p, i) => `<circle class="lc-dot" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" style="--i:${i}"><title>${headcount[i][0]}: ${headcount[i][1]} people</title></circle>`).join('');
+  return `<figure class="chart line" data-line>
+      <figcaption class="chart-t">People on the payroll, 2009 to 2026</figcaption>
+      <svg class="lc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Headcount grew from 2 people in 2009 to 9 in 2024 and 2026">
+        <g class="lc-grid">${grid}</g><g class="lc-x">${years}</g>
+        <path class="lc-area" d="${area}"/>
+        <path class="lc-path" d="${d}" pathLength="1"/>
+        <g>${dots}</g>
+      </svg>
+    </figure>`;
+}
+const selRows = films.map((f) => ({ l: f.title, v: selections[f.slug], slug: f.slug }));
+const selTotal = selRows.reduce((a, r) => a + r.v, 0);
 
 // ---------- hero art (simple geometric stand-ins until a real cut-out photo is added) ----------
 const cameraSVG = `
@@ -138,7 +204,23 @@ function nav(current) {
 function footer() {
   const letters = [...'Havenlicht'].map((c) => `<span class="wm-ch">${c}</span>`).join('');
   return `
-<footer class="foot" data-theme="dark">
+<footer class="foot" data-theme="dark" data-foot>
+  <div class="foot-stage wrap">
+    <div class="foot-img" data-foot-img>
+      <div class="foot-pan">${ph('footer-maas', 'The Maas at dusk from the silo roof', ['#5f8fbf', '#121519'], '21/9')}</div>
+      <i class="foot-leak" aria-hidden="true"></i>
+      <span class="foot-rec" aria-hidden="true"><i></i>Roof camera, live from the Maashaven</span>
+    </div>
+    <p class="foot-big" aria-label="Bring us a story worth filming.">
+      <span class="fb fb-1" aria-hidden="true" data-fb>Bring us</span>
+      <span class="fb fb-2" aria-hidden="true" data-fb>a story</span>
+      <span class="fb fb-3" aria-hidden="true" data-fb>worth filming.</span>
+    </p>
+    <div class="foot-cta">
+      <p class="foot-note">We read every enquiry and answer <strong class="b">within two weeks.</strong></p>
+      ${btn('{{R}}contact.html#enquiry', 'Start an enquiry', { cls: 'btn-sky' })}
+    </div>
+  </div>
   <div class="foot-grid">
     <nav class="foot-col" aria-label="Footer">
       <h2 class="foot-h">Site</h2>
@@ -147,11 +229,6 @@ function footer() {
     <div class="foot-col">
       <h2 class="foot-h">Films</h2>
       <p>${films.slice(-4).reverse().map((f) => `<a class="flink" href="${filmHref(f)}">${f.title}</a>`).join('<br>')}</p>
-    </div>
-    <div class="foot-lead">
-      <p class="foot-big">Bring us <span class="soft">a story worth filming.</span></p>
-      <p class="foot-note">We read every enquiry and answer within two weeks.</p>
-      ${btn('{{R}}contact.html#enquiry', 'Start an enquiry', { cls: 'btn-sky' })}
     </div>
     <div class="foot-col">
       <h2 class="foot-h">Visit</h2>
@@ -171,7 +248,16 @@ function footer() {
 </footer>`;
 }
 
+
+// Real texture photos replace the drawn ones as soon as they are saved in public/img (see docs/background-prompts.md).
+const TEX = { 'tex-paper': ['--tx-paper', '900px 900px'], 'tex-cloth': ['--tx-cloth', '640px 640px'], 'tex-reed': ['--tx-reed', '1200px auto'], 'tex-night': ['--tx-night', '900px 900px'] };
+function texStyle(R) {
+  const css = Object.entries(TEX).map(([key, [v, size]]) => { const f = imgFile(key); return f ? `${v}:url(${R}img/${f});${v}-size:${size};` : ''; }).join('');
+  return css ? `<style>:root{${css}}</style>` : '';
+}
+
 function page({ file, title, desc, current = '', body, bodyClass = '', style = '' }) {
+  body = md(body);
   const depth = file.split('/').length - 1;
   const R = depth ? '../'.repeat(depth) : '';
   const full = title ? `${title} | Havenlicht` : 'Havenlicht, film studio in Rotterdam';
@@ -192,6 +278,7 @@ function page({ file, title, desc, current = '', body, bodyClass = '', style = '
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
 <script>(function(d){d.classList.replace('no-js','js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('hl-cut'))d.classList.add('is-cut')}catch(e){}if(!d.classList.contains('is-cut'))d.classList.add('is-welcome')})(document.documentElement)</script>
 <script type="module" src="/src/main.js"></script>
+${texStyle(R)}
 </head>
 <body class="${bodyClass}"${style ? ` style="${style}"` : ''} id="top">
 <div class="welcome" aria-hidden="true" data-welcome>
@@ -204,6 +291,7 @@ function page({ file, title, desc, current = '', body, bodyClass = '', style = '
 </div>
 <div class="curtain" aria-hidden="true"><div class="curtain-in"><span class="curtain-rec mono"><i></i>REC</span><span class="curtain-title"></span><span class="curtain-tc mono">00:00:00:00</span></div></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="sbar" aria-hidden="true"><i class="sbar-thumb"></i></div>
 <div class="follow" aria-hidden="true"><span class="follow-label"></span></div>
 ${nav(current)}
 <main id="main" tabindex="-1">
@@ -238,16 +326,31 @@ const ctaBand = (key, label, tints, head, text) => `
 
 // ---------- HOME ----------
 function home() {
-  const tilts = [-3, 2, -1.5, 3, -2.5, 1.5, -2, 2.5];
-  const drops = [0, 9, 3, 12, 1, 8, 4, 10];
-  const reelCards = films.map((f, i) => `
-      <li class="reel-card" style="--tilt:${tilts[i]}deg;--drop:${drops[i]}vh" data-year="${f.year}">
+  // Each card has its own size, frame shape and height on the strip, so the row reads like a contact sheet pinned up by hand.
+  // h: image height (vh), ar: aspect ratio, top: drop from the strip's top (vh), shape: sq | rd (rounded) | arch, z: drift speed while scrolling
+  const layout = [
+    { h: 44, ar: '4/5', top: 6, shape: 'sq', z: -0.6 },
+    { h: 30, ar: '16/10', top: 30, shape: 'rd', z: 0.8 },
+    { h: 52, ar: '2/3', top: 0, shape: 'sq', z: -0.3 },
+    { h: 28, ar: '1/1', top: 14, shape: 'arch', z: 1 },
+    { h: 36, ar: '3/2', top: 27, shape: 'sq', z: -0.8 },
+    { h: 47, ar: '3/4', top: 3, shape: 'rd', z: 0.4 },
+    { h: 31, ar: '4/5', top: 31, shape: 'arch', z: -1 },
+    { h: 50, ar: '5/4', top: 4, shape: 'sq', z: 0.5 },
+  ];
+  const reelCards = films.map((f, i) => {
+    const L = layout[i];
+    const [ra, rb] = L.ar.split('/').map(Number);
+    const mw = Math.round(Math.min(80, Math.max(54, L.h * (ra / rb) * 1.6)));
+    return `
+      <li class="reel-card sh-${L.shape}" style="--h:${L.h};--ar:${L.ar};--top:${L.top};--mw:${mw}" data-year="${f.year}" data-z="${L.z}">
         <a href="${filmHref(f)}" class="reel-link" data-cursor="Open">
-          <span class="reel-img" data-tilt>${ph(`${f.slug}-cover`, `${f.title}: key still`, f.tints, '4/5')}<i class="vf" aria-hidden="true"></i></span>
+          <span class="reel-img" data-card3d>${ph(`${f.slug}-cover`, `${f.title}: key still`, f.tints, L.ar)}<i class="vf" aria-hidden="true"></i><i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></span>
           <span class="reel-meta"><span class="reel-title">${f.title}</span><span class="reel-rt">${f.runtime}</span></span>
           <span class="reel-sub">${f.year}, ${f.kind.toLowerCase()}</span>
         </a>
-      </li>`).join('');
+      </li>`;
+  }).join('');
 
   const allDisc = [...disciplines, { title: 'Shorts', text: 'Short films and experiments made between bigger projects, often with the whole studio on one idea.', films: 'Wolkenveld', tints: ['#8db8e2', '#2c4f73'] }];
   const fitRows = allDisc.map((d, i) => `
@@ -255,7 +358,6 @@ function home() {
   const fitImgs = allDisc.map((d, i) => `<div class="fit-img${i === 0 ? ' is-on' : ''}" data-fit-img>${ph(`discipline-${d.title.toLowerCase()}`, `${d.title}: on set`, d.tints, '16/10')}</div>`).join('');
   const fitTexts = allDisc.map((d, i) => `<p class="fit-text${i === 0 ? ' is-on' : ''}" data-fit-text>${d.text}</p>`).join('');
 
-  const fest = festivals.map((f, i) => `<span class="mq-item${i % 4 === 3 ? ' is-strong' : ''}">${f}</span><span class="mq-sep" aria-hidden="true"></span>`).join('');
 
   const q = quotes.map((x, i) => `
       <figure class="vq" data-quote style="--i:${i}">
@@ -265,6 +367,53 @@ function home() {
   const qImgs = quotes.map((x, i) => `<div class="vq-img${i === 0 ? ' is-on' : ''}" data-quote-img>${ph(`voice-wide-${i + 1}`, `${x.by} at a screening`, x.tints, '4/5')}</div>`).join('');
 
   const nacht = films.find((f) => f.slug === 'de-nachtpont');
+
+  const mqA = marquee([
+    'Harbours', { img: [`${films[0].slug}-cover`, `${films[0].title}: key still`, films[0].tints] }, 'Night shifts',
+    { img: [`${films[1].slug}-cover`, `${films[1].title}: key still`, films[1].tints] }, 'Rivers', { img: [`${films[3].slug}-cover`, `${films[3].title}: key still`, films[3].tints] },
+    'Polders', { img: [`${films[6].slug}-cover`, `${films[6].title}: key still`, films[6].tints] }, 'Ferries', { img: [`${films[7].slug}-cover`, `${films[7].title}: key still`, films[7].tints] }, 'Rooftops',
+  ], { label: 'What our films are about', cls: 'mq-big' });
+  const mqB = marquee(festivals.flatMap((f, i) => [f, ...(i % 2 ? [{ img: [`${films[i % 8].slug}-still-1`, `${films[i % 8].title}: opening scene`, films[i % 8].tints] }] : [])]),
+    { label: 'Festivals our films have screened at', cls: 'mq-fest', dir: -1 });
+
+  const silo = [
+    ...facilities.map((f) => ({ ...f, key: `hire-${slugify(f.title)}` })),
+    { title: 'The roof camera', text: 'An Alexa Mini on a weatherproof head on the silo roof, recording the Maashaven every day since 2020. **Wolkenveld** was cut from it.', price: 'Not for hire', tints: ['#8db8e2', '#2c4f73'], key: 'silo-roof' },
+  ];
+  const siloPanels = silo.map((f, i) => `
+      <li class="silo-p${i === 0 ? ' is-open' : ''}" data-silo-p tabindex="0">
+        <div class="silo-img">${ph(f.key, f.title, f.tints, '3/4')}</div>
+        <div class="silo-shade" aria-hidden="true"></div>
+        <div class="silo-copy">
+          <h3 class="silo-t">${f.title}</h3>
+          <div class="silo-more"><div><p>${md(f.text)}</p><p class="silo-price">${f.price}</p></div></div>
+        </div>
+      </li>`).join('');
+
+  const crew = team.map((p, i) => `
+      <li class="crew-card" style="--o:${[0, 8, 3, 11, 1, 9, 4, 12][i]}">
+        <a class="crew-link" href="studio.html" data-cursor="Meet">
+          <span class="crew-img" data-card3d>${ph(`team-${slugify(p.name)}`, `Portrait: ${p.name}`, p.tints, '4/5')}<i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></span>
+          <span class="crew-n">${p.name}</span>
+          <span class="crew-r">${p.role}</span>
+        </a>
+      </li>`).join('');
+
+  const circRows = circuit.map((c, i) => `
+      <li><a class="circ-row" href="${filmHref(films.find((f) => f.slug === c.slug))}" data-circ="${i}">
+        <span class="circ-y">${c.year}</span><span class="circ-f wt" data-t="${esc(c.fest)}">${c.fest}</span><span class="circ-film">${c.film}</span><span class="circ-r">${c.result}</span><span class="circ-ico">${I.arrow}</span>
+      </a></li>`).join('');
+  const circPics = circuit.map((c) => { const f = films.find((x) => x.slug === c.slug); return `<div class="circ-pic">${ph(`${f.slug}-cover`, `${f.title}: key still`, f.tints, '4/3')}</div>`; }).join('');
+
+  const jn = journal.map((j, i) => `
+      <li class="jn-i" style="--o:${[0, 6, 2][i]}">
+        <article class="jn-card">
+          <div class="jn-img" data-card3d>${ph(`journal-${i + 1}`, j.title, j.tints, ['4/3', '4/5', '1/1'][i])}<i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></div>
+          <p class="jn-d">${j.date}</p>
+          <h3 class="jn-t">${j.title}</h3>
+          <p class="jn-x">${j.text}</p>
+        </article>
+      </li>`).join('');
 
   const body = `
 <section class="hero" data-theme="dark" data-hero>
@@ -313,6 +462,7 @@ function home() {
     <p class="story-right" data-lines>Every film is shot where its story happens, and finished in the same building we start it in.</p>
   </div>
 </section>
+${mqA}
 
 <section class="fit" data-theme="light" data-fit-sec>
   <div class="wrap fit-grid">
@@ -339,7 +489,35 @@ function home() {
   <div class="reel-progress" aria-hidden="true"><i data-reel-bar></i></div>
 </section>
 
-<section class="voices" data-theme="light" data-quotes>
+
+<div class="dz" data-dark-zone>
+<section class="nums" data-theme="dark">
+  <div class="wrap nums-grid">
+    <div class="nums-head">
+      <h2 class="head head-l" data-react data-split>Fifteen years ${soft('in numbers.')}</h2>
+      <p class="nums-lead" data-lines>Eight films have earned **${selTotal} festival selections** between them. __Wolkenveld__, a seven-minute short shot from our roof, travelled furthest.</p>
+    </div>
+    <ul class="nums-stats">
+      <li data-r="rise"><span class="nums-n" data-count>${selTotal}</span><span class="nums-l">Festival selections</span></li>
+      <li data-r="rise"><span class="nums-n" data-count>31</span><span class="nums-l">Countries in distribution</span></li>
+      <li data-r="rise"><span class="nums-n" data-count>640</span><span class="nums-l">Square metres of stage</span></li>
+    </ul>
+    ${barChart(selRows, { title: 'Festival selections per film' })}
+    ${lineChart()}
+  </div>
+</section>
+
+<section class="silo" data-theme="dark" data-silo>
+  <div class="wrap silo-head">
+    <h2 class="head head-l" data-react data-split>Inside ${soft('the silo.')}</h2>
+    <p data-lines>Six floors of grain storage turned into a stage, a grading room and a camera store. __Other productions can hire all of it.__</p>
+  </div>
+  <ul class="wrap silo-row">${siloPanels}
+  </ul>
+</section>
+</div>
+
+<section class="voices tx-cloth" data-theme="light" data-quotes>
   <div class="wrap voices-grid">
     <h2 class="head head-l voices-h" data-react data-split>Real critics. ${soft('Real audiences.')}</h2>
     <div class="voices-img" data-r="clipUp">${qImgs}<i class="vf" aria-hidden="true"></i></div>
@@ -351,8 +529,34 @@ function home() {
   </div>
 </section>
 
-<section class="marquee" data-theme="light" aria-label="Festivals our films have screened at">
-  <div class="mq-track" data-marquee><div class="mq-set">${fest}</div><div class="mq-set" aria-hidden="true">${fest}</div></div>
+
+<section class="crew tx-reed" data-theme="light">
+  <div class="wrap crew-head">
+    <h2 class="head head-l" data-react data-split>The people ${soft('behind the lens.')}</h2>
+    <p data-lines>Eight of us make the films, **one more keeps the building running**. Everyone has a desk on the sixth floor.</p>
+  </div>
+  <ul class="wrap crew-grid">${crew}
+  </ul>
+</section>
+${mqB}
+<section class="circ tx-dots" data-theme="light" data-circuit>
+  <div class="wrap">
+    <h2 class="head head-l" data-react data-split>On the ${soft('festival circuit.')}</h2>
+    <ul class="circ-list">${circRows}
+    </ul>
+  </div>
+  <div class="circ-float" aria-hidden="true" data-circ-float><div class="circ-stack">${circPics}</div></div>
+</section>
+
+<section class="jn tx-ruled" data-theme="light">
+  <div class="wrap">
+    <div class="jn-head">
+      <h2 class="head head-l" data-react data-split>Notes ${soft('from the silo.')}</h2>
+      ${btn('studio.html', 'About the studio', { cls: 'btn-sky btn-sm' })}
+    </div>
+    <ul class="jn-grid">${jn}
+    </ul>
+  </div>
 </section>
 
 <section class="grow" data-theme="light" data-grow>
@@ -412,6 +616,7 @@ function work() {
     </div>
   </div>
 </section>
+${marquee(films.flatMap((f) => [f.title, { img: [`${f.slug}-cover`, `${f.title}: key still`, f.tints] }]), { label: 'All eight films', cls: 'mq-big' })}
 <section class="wk" data-theme="light">
   <ul class="wk-grid wrap" data-work>${cards}
   </ul>
@@ -438,6 +643,19 @@ function film(f, i) {
     { n: String(f.year), l: 'Year of release' },
     { n: String(f.credits.length), l: 'Names in the credits' },
   ];
+  const crewIn = [], others = [];
+  f.credits.flatMap((c) => c.name.split(', ').map((name) => ({ role: c.role, name }))).forEach((c) => { const m = memberOf(c.name); if (m) { const e = crewIn.find((x) => x.m === m); if (e) e.roles.push(c.role); else crewIn.push({ m, roles: [c.role] }); } else others.push(c); });
+  const cast = others.filter((c) => c.role === 'Cast').map((c) => c.name), client = others.find((c) => c.role === 'Client');
+  const crewCards = crewIn.map(({ m, roles }, j) => `
+      <li class="pp" style="--o:${[0, 7, 2, 9, 4][j % 5]}">
+        <div class="pp-img" data-card3d>${ph(`team-${slugify(m.name)}`, `Portrait: ${m.name}`, m.tints, '4/5')}<i class="glare" aria-hidden="true"></i><i class="sheen" aria-hidden="true"></i></div>
+        <p class="pp-role">${roles.join(', ')}</p>
+        <p class="pp-n">${m.name}</p>
+        <p class="pp-bio">${m.bio}</p>
+      </li>`).join('');
+  const filmMq = marquee([
+    ...f.style.specs.flatMap((x, j) => [x.v, { img: [`${f.slug}-${stills[j % stills.length][0]}`, `${f.title}: ${stills[j % stills.length][1]}`, j % 2 ? [f.tints[1], f.tints[0]] : f.tints] }]),
+  ], { label: `${f.title}: how it was made`, cls: 'mq-film' });
   const sec = (id, title, inner, cls = '') => `
 <section class="sc ${cls}" id="${id}" data-theme="light" data-spy>
   <div class="wrap sc-grid">
@@ -472,7 +690,7 @@ function film(f, i) {
 <nav class="subnav" aria-label="On this page" data-subnav>
   <div class="wrap subnav-in">
     <span class="subnav-t">${f.title}</span>
-    <ul>${['Story', 'Before', 'Style', 'After', 'Figures', 'Credits'].map((x) => `<li><a href="#${x.toLowerCase()}">${x}</a></li>`).join('')}</ul>
+    <ul>${['Story', 'People', 'Process', 'Results'].map((x) => `<li><a href="#${x.toLowerCase()}">${x}</a></li>`).join('')}</ul>
     <i class="subnav-bar" aria-hidden="true"><i data-subnav-fill></i></i>
   </div>
 </nav>
@@ -488,25 +706,62 @@ function film(f, i) {
     <p class="intro-lead" data-lines>${f.logline}</p>
   </div>
 </section>
-${sec('story', 'The story', f.story.map((p) => `<p data-lines>${p}</p>`).join(''))}
 
+<div class="chap" id="story">
+<section class="ch ch-story" data-theme="light">
+  <div class="wrap ch-grid">
+    <div class="ch-title"><span class="ch-n" data-r="growIn">1</span><h2 class="ch-h" data-split>The story</h2></div>
+    <div class="ch-cols">
+      ${f.story.map((p, j) => (j === 0 ? `<p class="dropcap" data-r="rise">${p}</p>` : `<p data-lines>${p}</p>`)).join('')}
+    </div>
+    <figure class="ch-side" data-r="clipUp">
+      <div class="ch-side-img"><div class="ch-side-in" data-parallax=".08">${ph(`${f.slug}-still-story`, `${f.title}: the main character`, f.tints, '3/4')}</div></div>
+      <figcaption>${f.title}, ${f.year}. ${f.en}.</figcaption>
+    </figure>
+  </div>
+</section>
 <section class="gal" data-theme="light">
   <div class="wrap gal-grid">
-    <div class="gal-a media" data-r="clipUp">${ph(`${f.slug}-still-story`, `${f.title}: the main character`, f.tints, '16/9')}</div>
+    <div class="gal-a media" data-r="clipUp" data-cursor="View">${ph(`${f.slug}-still-1`, `${f.title}: opening scene`, f.tints, '16/9')}</div>
     <div class="gal-b media" data-r="clipUp">${ph(`${f.slug}-bts-1`, `${f.title}: behind the scenes`, [f.tints[1], f.tints[0]], '4/5')}</div>
+    <p class="gal-q" data-lines>${f.logline}</p>
     <div class="gal-c media" data-r="clipUp">${ph(`${f.slug}-bts-2`, `${f.title}: on set`, f.tints, '4/3')}</div>
   </div>
 </section>
-${sec('before', 'Before', `
+</div>
+
+<div class="chap" id="people">
+<section class="ch ch-people tx-reed" data-theme="light">
+  <div class="wrap">
+    <div class="ch-top">
+      <div class="ch-title"><span class="ch-n" data-r="growIn">2</span><h2 class="ch-h" data-split>The people</h2></div>
+      <p class="ch-lead" data-lines>${crewIn.length} people from the silo worked on ${f.title}${cast.length ? `, with ${andList(cast)} in front of the camera` : ''}${client ? `, made for ${client.name}` : ''}.</p>
+    </div>
+    <ul class="pp-grid">${crewCards}
+    </ul>
+  </div>
+</section>
+</div>
+
+<div class="chap" id="process">
+<section class="ch ch-process" data-theme="light">
+  <div class="wrap ch-grid">
+    <div class="ch-title"><span class="ch-n" data-r="growIn">3</span><h2 class="ch-h" data-split>The process</h2></div>
+    <div class="ch-cols">
       <p class="sc-lead" data-lines>${k(f.before.lead)}</p>
       <p data-lines>${f.before.text}</p>
-      <ol class="mile" data-mile>
-        ${f.before.milestones.map((m) => `<li class="mile-i" data-r="rise"><span class="mile-d">${m.date}</span><span class="mile-t">${m.text}</span></li>`).join('')}
-      </ol>`)}
+    </div>
+  </div>
+  <div class="wrap">
+    <ol class="mile" data-mile>
+      ${f.before.milestones.map((m) => `<li class="mile-i" data-r="rise"><span class="mile-d">${m.date}</span><span class="mile-t">${m.text}</span></li>`).join('')}
+    </ol>
+  </div>
+</section>
 
 <section class="cr" data-theme="light" data-carousel>
   <div class="wrap cr-head">
-    <h2 class="sc-h" data-split>Stills</h2>
+    <h3 class="sc-h" data-split>Stills</h3>
     <div class="cr-ctrl">
       <span class="cr-n" data-cr-n>01 / 06</span>
       <button class="round" type="button" data-cr-prev aria-label="Previous still">${I.left}</button>
@@ -518,11 +773,36 @@ ${sec('before', 'Before', `
     </ul>
   </div>
 </section>
-${sec('style', 'The style', `
+
+<section class="ch ch-style" data-theme="light">
+  <div class="wrap ch-grid">
+    <h3 class="sc-h" data-split>The look</h3>
+    <div class="ch-cols">
       <p class="sc-lead" data-lines>${k(f.style.lead)}</p>
       <p data-lines>${f.style.text}</p>
-      <dl class="specs">${f.style.specs.map((s) => `<div class="spec" data-r="rise"><dt>${s.k}</dt><dd>${s.v}</dd></div>`).join('')}</dl>
-      <ul class="swatches" aria-label="Colour palette">${f.style.palette.map((c) => `<li class="sw" style="--c:${c}" data-r="growUp"><span class="sw-hex">${c.toUpperCase()}</span></li>`).join('')}</ul>`)}
+      <dl class="specs">${f.style.specs.map((x) => `<div class="spec" data-r="rise"><dt>${x.k}</dt><dd>${x.v}</dd></div>`).join('')}</dl>
+    </div>
+  </div>
+  <div class="wrap"><ul class="swatches" aria-label="Colour palette">${f.style.palette.map((c) => `<li class="sw" style="--c:${c}" data-r="growUp"><span class="sw-hex">${c.toUpperCase()}</span></li>`).join('')}</ul></div>
+</section>
+</div>
+${filmMq}
+<div class="chap" id="results">
+<section class="ch ch-results" data-theme="light">
+  <div class="wrap ch-grid">
+    <div class="ch-title"><span class="ch-n" data-r="growIn">4</span><h2 class="ch-h" data-split>The results</h2></div>
+    <div class="ch-cols">
+      <p class="sc-lead" data-lines>${k(f.after.lead)}</p>
+      <p data-lines>${f.after.text}</p>
+    </div>
+  </div>
+  <div class="wrap res-grid">
+    <ul class="fig-grid">
+      ${figures.map((x) => `<li class="fig-i" data-r="rise"><span class="fig-n" data-count>${x.n}</span><span class="fig-l">${x.l}</span></li>`).join('')}
+    </ul>
+    ${barChart(selRows, { title: `Festival selections: ${f.title} against our other films`, hi: f.slug })}
+  </div>
+</section>
 
 <section class="pq" data-theme="light">
   <figure class="wrap pq-in">
@@ -530,25 +810,7 @@ ${sec('style', 'The style', `
     <figcaption data-r="rise"><span>${f.after.quote.by}</span> ${soft(f.after.quote.role)}</figcaption>
   </figure>
 </section>
-${sec('after', 'After', `
-      <p class="sc-lead" data-lines>${k(f.after.lead)}</p>
-      <p data-lines>${f.after.text}</p>`)}
-
-<section class="fig" id="figures" data-theme="light" data-spy>
-  <div class="wrap">
-    <h2 class="sc-h" data-split>Facts and figures</h2>
-    <ul class="fig-grid">
-      ${figures.map((x) => `<li class="fig-i" data-r="rise"><span class="fig-n" data-count>${x.n}</span><span class="fig-l">${x.l}</span></li>`).join('')}
-    </ul>
-  </div>
-</section>
-
-<section class="sc cred" id="credits" data-theme="light" data-spy>
-  <div class="wrap sc-grid">
-    <h2 class="sc-h" data-split>Credits</h2>
-    <dl class="cred-list sc-body">${f.credits.map((c) => `<div data-r="rise"><dt>${c.role}</dt><dd>${c.name}</dd></div>`).join('')}</dl>
-  </div>
-</section>
+</div>
 
 <section class="rel" data-theme="light">
   <div class="wrap">
@@ -573,7 +835,7 @@ ${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66']
   return page({
     file: `work/${f.slug}.html`,
     title: `${f.title} (${f.year})`,
-    desc: `${f.title} (${f.en}), ${f.kind.toLowerCase()} by Havenlicht, ${f.year}. ${f.logline}`,
+    desc: `${f.title} (${f.en}), ${f.kind.toLowerCase()} by Havenlicht, ${f.year}. ${plain(f.logline)}`,
     current: 'work',
     body,
     bodyClass: 'p-film',
@@ -648,7 +910,8 @@ function studioPage() {
   </div>
 </section>
 
-<section class="people" data-theme="light">
+${marquee(team.flatMap((p) => [p.name.split(' ')[0], { img: [`team-${slugify(p.name)}`, `Portrait: ${p.name}`, p.tints] }]), { label: 'The team', cls: 'mq-big', dir: -1 })}
+<section class="people tx-reed" data-theme="light">
   <div class="wrap">
     <h2 class="head head-l" data-react data-split>Nine people, ${soft('one river view.')}</h2>
     <ul class="people-grid">${people}
@@ -677,6 +940,70 @@ function studioPage() {
 
 ${ctaBand('cta-studio', 'View from the sixth floor over the Maashaven', ['#8db8e2', '#2c4f73'], `Come and see ${soft('the view.')}`, 'Visits by appointment, Monday to Friday. Coffee is on us.')}`;
   return page({ file: 'studio.html', title: 'Studio', desc: 'Havenlicht works from the Maassilo on the Maashaven in Rotterdam: nine people, Stage One, a grading room and camera kit for hire.', current: 'studio', body, bodyClass: 'p-studio' });
+}
+
+
+// Detailed street map of the Maashaven, drawn as SVG so it stays sharp and can animate.
+function mapSVG() {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const water = (x, y) => (y > 24 + x * -0.02 && y < 210 - x * 0.012) || (x > 292 && x < 628 && y < 446) || (x > 766 && x < 1012 && y < 388);
+  const blocks = [];
+  const zones = [[0, 236, 262, 600, 44, 34], [284, 486, 1200, 600, 52, 30], [660, 236, 756, 448, 30, 30], [1024, 214, 1200, 468, 40, 36], [660, 470, 1200, 486, 60, 12], [0, 0, 1200, 30, 70, 28]];
+  zones.forEach(([x0, y0, x1, y1, sw, sh]) => {
+    for (let x = x0 + 6; x < x1 - 10; x += sw) for (let y = y0 + 6; y < y1 - 8; y += sh) {
+      const w = sw - 8 - rnd() * 8, h = sh - 8 - rnd() * 6;
+      if (w < 8 || h < 6 || water(x + w / 2, y + h / 2)) continue;
+      blocks.push(`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="2"/>`);
+    }
+  });
+  const streets = [
+    ['M0 228 C 120 230 200 226 290 222', 'Maashaven Noordzijde'], ['M270 222 L268 600', 'Dorpsweg'], ['M640 228 L646 600', 'Brielselaan'],
+    ['M0 478 L1200 478', 'Maashaven Zuidzijde'], ['M0 560 C 300 552 700 568 1200 548', 'Pleinweg'], ['M760 210 L764 470', 'Rechter Rijndijk'],
+    ['M1018 200 L1030 600', 'Posthumalaan'], ['M120 230 L128 600', 'Wolphaertsbocht'], ['M880 478 L900 600', 'Hillelaan'], ['M0 18 C 400 6 800 10 1200 0', 'Westzeedijk'],
+  ];
+  const minor = [];
+  for (let x = 40; x < 1200; x += 74) minor.push(`M${x} 486 L${x + 6} 600`);
+  for (let y = 250; y < 470; y += 42) { minor.push(`M0 ${y} L262 ${y + 3}`); minor.push(`M656 ${y} L758 ${y}`); minor.push(`M1022 ${y - 20} L1200 ${y - 24}`); }
+  const metro = 'M1060 0 L1066 236 C 1068 300 1000 380 920 420 L 700 512 C 660 528 630 560 600 600';
+  const stations = [[1066, 236, 'Wilhelminaplein'], [918, 421, 'Rijnhaven'], [690, 516, 'Maashaven']];
+  const route = 'M690 516 L652 492 L652 476 L600 470 L586 458';
+  return `
+  <svg class="map-svg" viewBox="0 0 1200 600" role="img" aria-labelledby="map-t">
+    <title id="map-t">Map of the Maashaven in Rotterdam-Zuid. Havenlicht is in the Maassilo on the south-east corner of the basin, five minutes on foot from metro station Maashaven.</title>
+    <rect class="m-land" width="1200" height="600"/>
+    <g class="m-blocks" data-map-layer="4">${blocks.join('')}</g>
+    <rect class="m-park" x="292" y="500" width="150" height="46" rx="6"/>
+    <path class="m-water" d="M0 24 C 300 8 700 20 1200 0 L1200 196 C 900 206 600 214 300 208 L0 214 Z M292 200 L292 438 Q292 446 300 446 L620 446 Q628 446 628 438 L628 210 Z M766 202 L766 380 Q766 388 774 388 L1004 388 Q1012 388 1012 380 L1012 200 Z"/>
+    <g class="m-ripples" aria-hidden="true">${[80, 120, 160].map((y, i) => `<path d="M${40 + i * 90} ${y} q 30 -6 60 0 t 60 0" />`).join('')}<path d="M360 300 q 30 -6 60 0 t 60 0"/><path d="M820 280 q 30 -6 60 0 t 60 0"/></g>
+    <g class="m-minor">${minor.map((d) => `<path d="${d}" pathLength="1"/>`).join('')}</g>
+    <g class="m-streets">${streets.map(([d], i) => `<path id="st-${i}" d="${d}" pathLength="1"/>`).join('')}</g>
+    <path class="m-tunnel" d="M170 30 L178 214"/>
+    <g class="m-bridge"><path d="M1102 22 L1084 200"/><path class="m-pylon" d="M1094 100 L1112 50"/></g>
+    <path class="m-metro" d="${metro}" pathLength="1"/>
+    ${stations.map(([x, y, n]) => `<g class="m-stn"><circle cx="${x}" cy="${y}" r="7"/><text x="${x + 14}" y="${y + 5}">${n}</text></g>`).join('')}
+    <g class="m-labels">
+      <text class="m-big" x="460" y="120" text-anchor="middle">Nieuwe Maas</text>
+      <text class="m-mid" x="460" y="330" text-anchor="middle">Maashaven</text>
+      <text class="m-mid" x="889" y="300" text-anchor="middle">Rijnhaven</text>
+      <text class="m-area" x="708" y="330" text-anchor="middle" transform="rotate(-90 708 330)">Katendrecht</text>
+      <text class="m-area" x="1110" y="330" text-anchor="middle">Kop van Zuid</text>
+      <text class="m-area" x="130" y="380" text-anchor="middle">Tarwewijk</text>
+      <text class="m-small" x="186" y="120">Maastunnel</text>
+      <text class="m-small" x="1110" y="140">Erasmusbrug</text>
+      <text class="m-small" x="367" y="528" text-anchor="middle">Speelpark</text>
+      ${streets.map(([, n], i) => (i % 2 || i > 7 ? '' : `<text class="m-st"><textPath href="#st-${i}" startOffset="${[30, 52, 46, 8, 12, 0, 0, 0][i]}%">${n}</textPath></text>`)).join('')}
+    </g>
+    <path class="m-route" d="${route}" pathLength="1"/>
+    <g class="m-pin" transform="translate(586 458)" data-map-pin>
+      <circle class="m-pulse" r="12"/>
+      <path d="M0 0 C -14 -16 -16 -24 -16 -30 A 16 16 0 1 1 16 -30 C 16 -24 14 -16 0 0 Z"/>
+      <circle cx="0" cy="-30" r="5.5" class="m-pin-dot"/>
+    </g>
+    <g class="m-tag" transform="translate(498 386)"><rect width="176" height="44" rx="22"/><text x="88" y="28" text-anchor="middle">Havenlicht, Maassilo</text></g>
+    <g class="m-compass" transform="translate(1140 548)"><circle r="22"/><path d="M0 -15 L6 4 L0 0 L-6 4 Z"/><text y="-28" text-anchor="middle">N</text></g>
+    <g class="m-scale" transform="translate(940 586)"><path d="M0 0 H120 M0 -5 V5 M60 -3 V3 M120 -5 V5"/><text x="0" y="-12">0</text><text x="120" y="-12" text-anchor="middle">250 m</text></g>
+  </svg>`;
 }
 
 // ---------- CONTACT ----------
@@ -732,7 +1059,7 @@ function contact() {
 
 <section class="map" data-theme="light">
  <div class="map-box wrap" data-r="growIn">
-  <div class="map-media" data-parallax=".1">${ph('map-maashaven', 'Map: the Maassilo on the Maashaven', ['#2c4f73', '#0f1a26'], '21/9')}</div>
+  <div class="map-media" data-map>${mapSVG()}</div>
   <div class="map-card">
     <p class="head head-m">Metro D or E to ${k('Maashaven')}, then five minutes along the water.</p>
     <a class="btn btn-light btn-sm" href="https://maps.google.com/?q=Maassilo+Rotterdam" rel="noopener" data-magnetic><span class="btn-fill" aria-hidden="true"></span><span class="btn-label" data-roll>Open in maps</span><span class="btn-ico">${I.arrow}</span></a>
@@ -740,7 +1067,8 @@ function contact() {
  </div>
 </section>
 
-<section class="faq" data-theme="light">
+${marquee(['Scripts', { img: ['hire-stage-one', 'Stage One', facilities[0].tints] }, 'Commissions', { img: ['hire-the-grading-room', 'The grading room', facilities[1].tints] }, 'Stage hire', { img: ['hire-camera-kit', 'Camera kit', facilities[2].tints] }, 'Press', { img: ['silo-roof', 'The roof camera', ['#8db8e2', '#2c4f73']] }, 'Visits'], { label: 'What to write to us about', cls: 'mq-big' })}
+<section class="faq tx-cloth" data-theme="light">
   <div class="wrap faq-grid">
     <h2 class="head head-l" data-react data-split>Questions ${soft('we get a lot.')}</h2>
     <ul class="faq-list" data-acc="single">
