@@ -6,6 +6,13 @@ import { splitWords } from './split.js';
 const items = []; // { el, chars:[{s, cx, cy, p, t}], r }
 let px = -9999, py = -9999, running = false, lastMove = 0;
 
+// A letter and its mirror (the outline copy of the hero title) get the same value from the same line, so they can never differ.
+function put(c, v) {
+  const t = v.toFixed(3);
+  c.s.style.setProperty('--p', t);
+  if (c.m) c.m.style.setProperty('--p', t);
+}
+
 function measure(it) {
   const r = it.el.getBoundingClientRect();
   it.ox = r.left; it.oy = r.top;
@@ -30,8 +37,8 @@ function frame() {
       }
       if (it.sweep) target = Math.max(target, it.sweepAt(c));
       const next = c.p + (target - c.p) * 0.16;
-      if (Math.abs(next - c.p) > 0.002) { c.p = next; c.s.style.setProperty('--p', next.toFixed(3)); busy = true; }
-      else if (c.p !== target && Math.abs(target - c.p) <= 0.002) { c.p = target; c.s.style.setProperty('--p', target.toFixed(3)); }
+      if (Math.abs(next - c.p) > 0.002) { c.p = next; put(c, next); busy = true; }
+      else if (c.p !== target && Math.abs(target - c.p) <= 0.002) { c.p = target; put(c, target); }
     }
   }
   if (busy || now - lastMove < 1500 || items.some((i) => i.sweep)) requestAnimationFrame(frame);
@@ -57,6 +64,13 @@ export function initReact() {
     if (reduced) return;
     const it = { el, chars: $$('.rc', el).map((s) => ({ s, p: 0 })), visible: false };
     items.push(it);
+  });
+  // Mirrors: a second copy of a heading whose letters follow the first copy's letters one to one.
+  $$('[data-react-mirror]').forEach((m) => {
+    splitWords(m, { chars: true });
+    const src = items.find((it) => it.el.dataset.react === m.dataset.reactMirror);
+    if (!src) return;
+    $$('.rc', m).forEach((s, i) => { if (src.chars[i]) src.chars[i].m = s; });
   });
   if (reduced || !items.length) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((i) => i.el === e.target); if (it) { it.visible = e.isIntersecting; if (e.isIntersecting) measure(it); } }));

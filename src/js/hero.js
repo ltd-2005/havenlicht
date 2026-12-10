@@ -51,8 +51,8 @@ export function initHero() {
   gsap.ticker.add(() => { if (!visible) return; const t = timecode(); if (t !== lastTc) { tc.textContent = t; lastTc = t; } });
 
   // idle letter sweep every few seconds when nobody is moving the pointer
-  const titles = $$('[data-react="hero"]', hero); // solid title and its outline copy
-  const title = titles[0];
+  const title = $('[data-react="hero"]', hero); // the outline copy ([data-react-mirror]) follows this one letter by letter
+  const titles = [title];
   let idleT;
   const idle = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (visible) titles.forEach((t) => sweep(t, 2.2)); idle(); }, 6500); };
   if (!reduced) { hero.addEventListener('pointermove', idle, { passive: true }); idle(); }
@@ -60,10 +60,11 @@ export function initHero() {
   return function intro() {
     if (reduced) { gsap.set('[data-hero-in]', { opacity: 1 }); return; }
     const chars = $$('.ht .rc', hero);
+    const per = chars.length / 2; // solid letters first, then their outline twins: both copies share one stagger so twins always start together
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     tl.from('.hero-sky', { scale: 1.18, duration: 2.4 }, 0)
       .from('.hero-clouds', { autoAlpha: 0, scale: 1.1, duration: 2.2, stagger: 0.2 }, 0)
-      .from(chars, { yPercent: 110, rotate: 6, autoAlpha: 0, duration: 1.3, stagger: 0.05 }, 0.15)
+      .from(chars, { yPercent: 110, rotate: 6, autoAlpha: 0, duration: 1.3, stagger: (i) => (i % per) * 0.05 }, 0.15)
       .from('.hero-lines i:first-child', { scaleX: 0, duration: 1.6, ease: 'power4.inOut' }, 0.1)
       .from('.hero-lines i:not(:first-child)', { scaleY: 0, duration: 1.6, ease: 'power4.inOut', stagger: 0.1 }, 0.25)
       .from('.hero-wm', { yPercent: 40, autoAlpha: 0, duration: 2 }, 0.3)
