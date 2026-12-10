@@ -447,7 +447,7 @@ function home() {
   <div class="hero-layer hero-camera" data-depth="40" data-cam>
     ${PHOTOS['hero-camera'] ? picture('hero-camera', '', { eager: true, sizes: '(max-width: 900px) 100vw, 58vw' }) : imgFile('hero-camera') ? `<img src="{{R}}img/${imgFile('hero-camera')}" alt="" fetchpriority="high">` : cameraSVG}
   </div>
-  <div class="hero-title hero-title-line hero-layer" data-depth="14" aria-hidden="true"><span class="ht" data-react="hero">${heroLines}</span></div>
+  <div class="hero-title hero-title-line hero-layer" data-depth="14" aria-hidden="true"><span class="ht" data-react-mirror="hero">${heroLines}</span></div>
   <a class="hero-polaroid hero-layer" data-depth="30" href="${filmHref(nacht)}" data-hero-in>
     ${ph('de-nachtpont-wide', 'De Nachtpont: the ferry', nacht.tints, '4/5')}
     <span class="pol-cap">De Nachtpont, in cinemas</span>
