@@ -312,3 +312,25 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .stack-in { position: relative; }
 .stack-in::after { content: ''; position: absolute; inset: 0; z-index: 5; background: var(--page); opacity: var(--veil, 0); pointer-events: none; border-radius: inherit; }
 @media (max-width: 760px) { .foot-rec { display: none; } }
+
+/* ---------- buttons (rule from Đạt, 2026-12-10): subtle rounded corners, never pills, no pointer follow.
+   Hover: colours dissolve quickly, the button pops up and a little to the left with a small bounce,
+   and a solid dark shadow stays where it was resting. Pressing pushes it back down onto the shadow. ---------- */
+:root { --btn-r: 8px; --btn-shadow: #0b1119; --pop: cubic-bezier(.34, 1.9, .6, 1); }
+[data-theme='dark'] { --btn-shadow: #000; }
+.btn, .round, .chip, .story-left .round { border-radius: var(--btn-r); }
+.btn-ico { border-radius: 6px; }
+.btn-fill { display: none; }
+.btn { overflow: visible; transition: background-color .16s ease-out, color .16s ease-out, transform .42s var(--pop), box-shadow .42s var(--pop); box-shadow: 0 0 0 0 var(--btn-shadow); }
+.btn .btn-ico { transition: background-color .16s ease-out, color .16s ease-out, transform .42s var(--pop); }
+.btn:hover, .btn:focus-visible { background: var(--sky); color: var(--ink); }
+.btn:hover .btn-ico, .btn:focus-visible .btn-ico { background: var(--ink); color: #fff; transform: none; }
+.btn-sky:hover, .btn-sky:focus-visible, .btn-light:hover, .btn-light:focus-visible, .nav-cta:hover { background: #fff; color: var(--ink); }
+.btn-ghost:hover, .btn-ghost:focus-visible { background: #fff; color: var(--ink); box-shadow: 3px 4px 0 0 var(--btn-shadow); }
+.btn:hover .roll, .btn:focus-visible .roll { transform: none; }
+.round { transition: background-color .16s ease-out, color .16s ease-out, transform .42s var(--pop), box-shadow .42s var(--pop); }
+.chip { transition: background-color .16s ease-out, color .16s ease-out, transform .42s var(--pop), box-shadow .42s var(--pop); }
+.motion .btn:hover, .motion .btn:focus-visible, .motion .round:hover, .motion .chip:hover { transform: translate(-3px, -4px); box-shadow: 3px 4px 0 0 var(--btn-shadow); }
+.motion .btn:active, .motion .round:active, .motion .chip:active { transform: translate(0, 0); box-shadow: 0 0 0 0 var(--btn-shadow); transition-duration: .08s; }
+.round:hover { background: var(--sky); color: var(--ink); }
+.round-sky:hover { background: #fff; }

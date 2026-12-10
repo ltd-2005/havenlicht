@@ -38,7 +38,9 @@ const imgFile = (key) => {
   return null;
 };
 const slots = []; // collected for public/img/SLOTS.md
+const uses = {}; // every shape each slot is shown in, for docs/image-uses.json and the prompt builder
 function ph(key, label, tints, ratio = '3/2', { eager = false, alt, tag = 'div' } = {}) {
+  (uses[key] ??= []).includes(ratio) || uses[key].push(ratio);
   if (!slots.find((s) => s.key === key)) slots.push({ key, label, ratio });
   const file = imgFile(key);
   const style = `--a:${tints[0]};--b:${tints[1]};--r:${ratio}`;
@@ -249,7 +251,7 @@ function footer() {
 }
 
 
-// Real texture photos replace the drawn ones as soon as they are saved in public/img (see docs/background-prompts.md).
+// Real texture photos replace the drawn ones as soon as they are saved in public/img (see docs/image-prompts.md).
 const TEX = { 'tex-paper': ['--tx-paper', '900px 900px'], 'tex-cloth': ['--tx-cloth', '640px 640px'], 'tex-reed': ['--tx-reed', '1200px auto'], 'tex-night': ['--tx-night', '900px 900px'] };
 function texStyle(R) {
   const css = Object.entries(TEX).map(([key, [v, size]]) => { const f = imgFile(key); return f ? `${v}:url(${R}img/${f});${v}-size:${size};` : ''; }).join('');
@@ -845,6 +847,12 @@ ${ctaBand(`film-cta`, 'The Maashaven from the silo roof', ['#5f8fbf', '#1f3f66']
 
 // ---------- STUDIO ----------
 function studioPage() {
+  const siloPills = [
+    ['studio-silo', 'The Maassilo from across the water', ['#8e8f8b', '#2a2b29']], ['hire-stage-one', 'Stage One', facilities[0].tints],
+    ['statement-2', 'The silo from the water', ['#5f8fbf', '#1f3f66']], ['hire-the-grading-room', 'The grading room', facilities[1].tints],
+    ['statement-3', 'Harbour cranes at dawn', ['#a9c9e6', '#5f8fbf']], ['hire-camera-kit', 'Camera kit', facilities[2].tints],
+    ['silo-roof', 'The roof camera', ['#8db8e2', '#2c4f73']], ['cta-studio', 'View from the sixth floor over the Maashaven', ['#8db8e2', '#2c4f73']],
+  ];
   const people = team.map((p, i) => `
     <li class="person" data-r="${['rise', 'dropTilt', 'rise', 'dropTilt'][i % 4]}">
       <div class="person-card" data-tilt tabindex="0">
@@ -910,7 +918,7 @@ function studioPage() {
   </div>
 </section>
 
-${marquee(team.flatMap((p) => [p.name.split(' ')[0], { img: [`team-${slugify(p.name)}`, `Portrait: ${p.name}`, p.tints] }]), { label: 'The team', cls: 'mq-big', dir: -1 })}
+${marquee(team.flatMap((p, i) => [p.name.split(' ')[0], { img: siloPills[i] }]), { label: 'The team', cls: 'mq-big', dir: -1 })}
 <section class="people tx-reed" data-theme="light">
   <div class="wrap">
     <h2 class="head head-l" data-react data-split>Nine people, ${soft('one river view.')}</h2>
@@ -1097,6 +1105,7 @@ const files = [home(), work(), ...films.map(film), studioPage(), contact(), notF
 fs.mkdirSync(IMG_DIR, { recursive: true });
 const list = slots.map((s) => `| \`${s.key}\` | ${s.label} | ${s.ratio.replace('/', ':')} |`).join('\n');
 fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'docs', 'image-uses.json'), JSON.stringify(uses, null, 1));
 fs.writeFileSync(path.join(ROOT, 'docs', 'IMAGE-SLOTS.md'), `# Image slots\n\nDrop a photo into this folder named after its slot (for example \`zoutwater-cover.jpg\`; .avif, .webp, .jpg, .jpeg or .png all work) and run \`npm run build\`. The tinted placeholder is replaced automatically.\n\nTwo hero files are special: \`hero-sky\` (16:9 photo of a sky or building) replaces the drawn sky, and \`hero-camera.png\` (transparent cut-out of a cinema camera, side view, about 1640 x 1080) replaces the drawn camera.\n\n| Slot | What it shows | Ratio |\n|---|---|---|\n| \`hero-sky\` | Sky over the Maashaven | 16:9 |\n| \`hero-camera\` | Cinema camera cut-out, transparent PNG | 3:2 |\n${list}\n`);
 fs.writeFileSync(path.join(ROOT, '.pages.json'), JSON.stringify(files));
 console.log(`Generated ${files.length} pages, ${slots.length} image slots.`);
