@@ -46,7 +46,7 @@ export function initHero() {
       .to('.hero-side, .hero-rec, .hud-cross', { autoAlpha: 0, ease: 'none', duration: 0.5 }, 0);
   }
 
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(hero);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; hero.classList.toggle('is-off', !visible); }).observe(hero); // the sky stops drifting when the hero is off screen
   let lastTc = '';
   gsap.ticker.add(() => { if (!visible) return; const t = timecode(); if (t !== lastTc) { tc.textContent = t; lastTc = t; } });
 
