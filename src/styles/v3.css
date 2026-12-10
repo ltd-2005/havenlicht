@@ -396,3 +396,19 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .js .ph img[data-photo].ok { opacity: 1; }
 .hero-camera picture { display: block; }
 .ph.has-img .ph-cap { display: none; } /* a real photo needs no caption naming the shot */
+
+/* Hero (Dec 2026): one big bold all-caps title and the camera, both centred. The title is drawn twice: solid behind
+   the camera, and as a thin outline on top of it, so the letters the camera covers still read as strokes. */
+.hero-title { inset: -5%; display: grid; place-items: center; pointer-events: none; }
+.hero .ht { align-items: center; text-align: center; text-transform: uppercase; font-size: min(9.6vw, 16.5svh); line-height: .86; font-weight: 800; letter-spacing: -.035em; }
+.hero .ht .rc, .hero .ht .soft .rc { --w0: 800; }
+.hero .ht .soft { font-weight: 800; color: #fff; } /* bright clouds: the soft blue line lost contrast */
+.hero-title-line { z-index: 2; }
+.hero-title-line .ht { color: transparent; -webkit-text-stroke: max(1.5px, .012em) #fff; pointer-events: none; }
+.hero-title-line .ht .soft { color: transparent; }
+.hero-camera { --cw: min(56vw, 900px); inset: auto; width: var(--cw); left: calc(50% - var(--cw) / 2); top: calc(50% - var(--cw) * .355); } /* centred without translate, which GSAP and the reduced-motion reset both override */
+@media (max-width: 900px) {
+  .hero .ht { font-size: min(11.4vw, 12svh); }
+  .hero-title { place-items: start center; padding-top: calc(var(--nav-h) + 17vh); }
+  .hero-camera { --cw: 112vw; top: calc(44% - var(--cw) * .355); right: auto; bottom: auto; }
+}
