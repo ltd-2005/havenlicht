@@ -417,9 +417,12 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 .hero .ht { width: 100%; height: 100%; box-sizing: border-box; justify-content: flex-start; padding: calc(var(--nav-h) + 7svh) 0 clamp(170px, 24svh, 260px); font-size: min(11.3vw, 17svh); line-height: .84; }
 .hero .ht-l { display: block; }
 .hero .ht-l:nth-child(3) { margin-top: auto; }
+/* "Cinema from the harbour" (Dec 2026): smaller and higher than "of Rotterdam", which keeps the full size */
+.hero .ht-l:nth-child(-n+2) { font-size: .8em; }
+.hero .ht { padding-top: calc(var(--nav-h) + 2svh); }
 @media (max-width: 900px) {
   .hero-title { place-items: stretch; padding-top: 0; }
-  .hero .ht { font-size: min(11.3vw, 8.6svh); padding: calc(var(--nav-h) + 3svh) 0 clamp(250px, 33svh, 300px); }
+  .hero .ht { font-size: min(11.3vw, 8.6svh); padding: calc(var(--nav-h) + 1svh) 0 clamp(250px, 33svh, 300px); }
 }
 /* the polaroid sits below the lower title line so it never covers "OF" */
 .hero-polaroid { inset: auto auto 4svh 4vw; width: clamp(96px, 8.5vw, 150px); }
