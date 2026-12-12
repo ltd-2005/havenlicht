@@ -270,6 +270,8 @@ function footer(withPhoto = false) {
 
 
 // Real texture photos replace the drawn ones as soon as they are saved in public/img (see docs/image-prompts.md).
+// They apply under html.tex, which images.js sets once the first screen's photos are in, so the textures
+// (about 300 KB) never share the bandwidth with them. The drawn textures in v3.css show until then.
 const TEX = { 'tex-paper': ['--tx-paper', '900px 900px'], 'tex-cloth': ['--tx-cloth', '1280px 1280px'], 'tex-reed': ['--tx-reed', '900px auto'], 'tex-night': ['--tx-night', '900px 900px'] };
 function texStyle(R) {
   const css = Object.entries(TEX).map(([key, [v, size]]) => {
@@ -278,7 +280,7 @@ function texStyle(R) {
     if (P) { const f = `../img/photos/${key}-${P.w}`; return `${v}:image-set(url(${f}.avif) type("image/avif"), url(${f}.webp) type("image/webp"));${v}-size:${size};`; }
     const f = imgFile(key); return f ? `${v}:url(${R}img/${f});${v}-size:${size};` : '';
   }).join('');
-  return css ? `<style>html:root{${css}}</style>` : '';
+  return css ? `<style>html.tex:root{${css}}</style>` : '';
 }
 
 function page({ file, title, desc, current = '', body, bodyClass = '', style = '' }) {

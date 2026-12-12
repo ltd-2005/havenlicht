@@ -151,7 +151,7 @@ a:hover .media-in > .ph, button:hover .media-in > .ph, a:hover .reel-img .ph { t
 
 /* ---------- nav ---------- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 125; height: var(--nav-h); display: flex; align-items: center; gap: 24px; padding: 0 var(--m); padding-top: env(safe-area-inset-top); color: #fff; transition: transform .6s var(--settle), color .4s var(--quiet); }
-.nav::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--page) 95%, transparent); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); opacity: 0; transition: opacity .4s; z-index: -1; box-shadow: 0 1px 0 rgba(14, 22, 33, .06); }
+.nav::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--page) 95%, transparent); opacity: 0; transition: opacity .4s; z-index: -1; box-shadow: 0 1px 0 rgba(14, 22, 33, .06); }
 .nav.is-hidden { transform: translateY(-110%); }
 .nav.on-light { color: var(--ink); }
 .nav.on-light.is-scrolled::before { opacity: 1; }

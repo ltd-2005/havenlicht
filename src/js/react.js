@@ -24,9 +24,17 @@ function frame() {
   let busy = false;
   const now = performance.now();
   const idle = now - lastMove > 1200;
+  // Reads first, writes after: one layout per frame, however many headings are on screen.
+  // A heading that is at rest and nowhere near the pointer is skipped without being measured.
+  const live = [];
   for (const it of items) {
-    if (!it.visible) continue;
-    const r = it.el.getBoundingClientRect(); // one read per element per frame
+    if (!it.visible || (idle && !it.sweep && !it.live)) continue;
+    live.push([it, it.el.getBoundingClientRect()]);
+  }
+  for (const [it, r] of live) {
+    const far = !it.sweep && !it.live && (px < r.left - it.radius || px > r.right + it.radius || py < r.top - it.radius || py > r.bottom + it.radius);
+    if (far) continue;
+    let any = false;
     for (const c of it.chars) {
       let target = 0;
       if (!idle || it.sweep) {
@@ -37,9 +45,11 @@ function frame() {
       }
       if (it.sweep) target = Math.max(target, it.sweepAt(c));
       const next = c.p + (target - c.p) * 0.16;
-      if (Math.abs(next - c.p) > 0.002) { c.p = next; put(c, next); busy = true; }
+      if (Math.abs(next - c.p) > 0.002) { c.p = next; put(c, next); busy = true; any = true; }
       else if (c.p !== target && Math.abs(target - c.p) <= 0.002) { c.p = target; put(c, target); }
+      if (c.p > 0.002) any = true;
     }
+    it.live = any;
   }
   if (busy || now - lastMove < 1500 || items.some((i) => i.sweep)) requestAnimationFrame(frame);
   else running = false;

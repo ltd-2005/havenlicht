@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
 import { reduced, finePointer, desktop, $, $$, trapFocus } from './env.js';
+import { parkPhotos } from './images.js';
 
 const refreshSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 950); }; })();
 
@@ -198,6 +199,7 @@ export function initFit() {
 function floatPreview(container, floatEl, rows, getPh) {
   if (!finePointer || !floatEl || innerWidth < 1024) return;
   const slots = rows.map((r) => { const d = document.createElement('div'); const ph = getPh(r); if (ph) d.appendChild(ph.cloneNode(true)); floatEl.appendChild(d); return d; });
+  parkPhotos(floatEl, container); // previews only load once the visitor reaches for them, or the page is quiet
   const xTo = gsap.quickTo(floatEl, 'x', { duration: 0.7, ease: 'power3.out' });
   const yTo = gsap.quickTo(floatEl, 'y', { duration: 0.7, ease: 'power3.out' });
   const rTo = gsap.quickTo(floatEl, 'rotation', { duration: 0.9, ease: 'power3.out' });

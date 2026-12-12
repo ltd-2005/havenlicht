@@ -77,3 +77,11 @@ async function boot() {
 }
 
 boot();
+
+// Photo cache worker (see public/sw.js). Only on the real site, only at the top level, never in a preview frame.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => {
+    const base = import.meta.url; // a variable, so the bundler leaves the path alone
+    try { navigator.serviceWorker.register(new URL('../sw.js', base).href).catch(() => {}); } catch (e) { /* storage blocked */ }
+  }, { once: true });
+}
