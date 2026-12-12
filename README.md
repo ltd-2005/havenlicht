@@ -33,6 +33,15 @@ Two hero files are special: `hero-sky` replaces the drawn sky, and `hero-camera.
 
 The cleaned originals live in `photos/masters/`, named by prompt number (`12-silo-roof.jpg`). The Gemini corner mark was painted out with nearby texture (no crop), the hero camera is a transparent PNG cut-out, and the four textures tile without seams. `python3 scripts/make-photos.py [--force] [slot ...]` turns them into `public/img/photos/` (AVIF at 480/800/1200/1600/full width, WebP at 800 and full width, quality picked per photo by SSIM >= 0.97) and `public/img/photos.json`, which `gen.mjs` reads for sizes, tints and the tiny blurred preview. `src/js/images.js` starts every photo when it is within 2.5 screens and loads the rest in the background after the page has loaded, nearest first. To replace a photo, drop the new master in `photos/masters/` with the same name and run the script for that slot.
 
+### How photos load (December 2026)
+
+Photos on screen start first, at high priority. Everything else on the page waits for them (2.5 s at most), then loads
+nearest first. The texture photos apply once the first screen is in (`html.tex`), and hover previews load when the
+pointer reaches the list or the page is quiet. Sizes are capped at 2x sharpness, so a 3x phone gets the 2x file.
+On a slow link the first pass is 1x and photos are sharpened afterwards (add `?slow` to the address to try it).
+`public/sw.js` keeps photos in a cache for a day on GitHub Pages. **If you replace a photo under the same name, raise
+the number in `CACHE` in `public/sw.js`**, or visitors who already have it see the old one for up to a day.
+
 ## Edit the content
 
 Change text, films, team, prices or FAQ in `src/data.js`. Page layouts are in `scripts/gen.mjs`, styles in `src/styles/main.css` (design tokens at the top), motion in `src/js/`.
