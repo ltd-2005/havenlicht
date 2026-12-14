@@ -4,24 +4,31 @@
 
 Website for Havenlicht, an independent film studio in Rotterdam (fictional: every name, film and address is invented).
 
-Static multi-page site: Vite, GSAP (ScrollTrigger, Flip) and Lenis. All copy lives in `src/data.js`; `scripts/gen.mjs` turns it into real HTML pages (home, work index, eight film pages, studio, contact, 404) before Vite builds them.
+Static multi-page site: Vite, GSAP (ScrollTrigger, Flip) and Lenis. Most copy lives in `src/data.js`; `scripts/gen.mjs` turns it into real HTML pages (home, work index, eight film pages, studio, contact, 404) before Vite builds them.
+
+**Taking the site over? Start with [docs/HANDOVER.md](docs/HANDOVER.md)**: how it is built, where to edit what, and what has to happen before launch.
 
 ## Run it
+
+Needs Node 20.19 or newer (`.nvmrc` pins 22).
 
 ```bash
 npm install
 npm run dev      # local preview with hot reload
 npm run build    # static site in dist/
+npm run check    # broken links, titles, descriptions, alt text and photos in dist/
 npm run preview  # serve dist/ locally
 ```
 
+Every pull request is built and checked by `.github/workflows/ci.yml`.
+
 ## Deploy to GitHub Pages
 
-Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the site and publishes `dist/`. In the repository go to **Settings > Pages** and set **Source** to **GitHub Actions** once. All asset URLs are relative, so it works at `username.github.io/repo-name/` or on a custom domain.
+Push to `main`. The workflow in `.github/workflows/deploy.yml` builds the site and publishes `dist/`. In the repository go to **Settings > Pages** and set **Source** to **GitHub Actions** once. All asset URLs are relative, so it works at `username.github.io/repo-name/` or on a custom domain. Set `SITE_URL` in the workflow to the site's public address: it is used for share cards, canonical links, `sitemap.xml`, `robots.txt` and the 404 page.
 
 ## Add real photos
 
-Every image is a tinted placeholder until a file with its slot name exists in `public/img/`. The full list of slots, with what each should show and its aspect ratio, is in `docs/IMAGE-SLOTS.md` (written on every build).
+All photos are in place now (see the next section). The original placeholder system still works: an image is a tinted placeholder until a file with its slot name exists in `public/img/`. The full list of slots, with what each should show and its aspect ratio, is in `docs/IMAGE-SLOTS.md` (written on every build).
 
 1. Save the photo as `public/img/<slot>.jpg` (or .webp, .avif, .png), for example `public/img/de-nachtpont-cover.jpg`.
    Every prompt for every picture on the site, the hero camera cut-out and the four background textures included, is in `docs/image-prompts.md`. Each prompt has a number, and the file name starts with it, for example `public/img/6-hero-sky.jpg`, so the files are easy to track; the build ignores the number, so plain names like `hero-sky.jpg` work too. Texture files named `tex-paper`, `tex-cloth`, `tex-reed` and `tex-night` replace the drawn textures automatically. `python3 scripts/make-prompts.py` rebuilds the prompt file after `node scripts/gen.mjs` has written `docs/image-uses.json`.

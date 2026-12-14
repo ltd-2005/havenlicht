@@ -1,0 +1,24 @@
+# Builds and checks every pull request, so a broken page or link shows up before it reaches main.
+name: Check
+
+on:
+  pull_request:
+
+env:
+  SITE_URL: https://ltd-2005.github.io/havenlicht/
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check

@@ -432,7 +432,7 @@ export function initForm() {
     const f = form.elements;
     const subject = `Enquiry: ${f.type.value}`;
     const text = `${f.message.value}\n\n${f.name.value}\n${f.email.value}`;
-    window.location.href = `mailto:studio@havenlicht.nl?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+    window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
     body.hidden = true; done.hidden = false; done.focus();
     if (!reduced) gsap.from(done.children, { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: 'expo.out' });
   });
