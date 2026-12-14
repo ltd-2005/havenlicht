@@ -16,7 +16,9 @@ journal.forEach((j, i) => { journal[i] = md(j); });
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IMG_DIR = path.join(ROOT, 'public', 'img');
-const SITE_URL = process.env.SITE_URL || '';
+// Public address of the site, ending in a slash (set in .github/workflows/*.yml). Used for absolute share-card
+// links, canonical URLs, sitemap.xml and the 404 page. Builds without it still work, minus those extras.
+const SITE_URL = (process.env.SITE_URL || '').replace(/\/?$/, (m) => (process.env.SITE_URL ? '/' : ''));
 
 // ---------- helpers ----------
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -231,7 +233,7 @@ function footer(withPhoto = false) {
       <i class="foot-leak" aria-hidden="true"></i>
       <span class="foot-rec" aria-hidden="true"><i></i>Roof camera, live from the Maashaven</span>
     </div>` : ''}
-    <p class="foot-big" aria-label="Bring us a story worth filming.">
+    <p class="foot-big"><span class="sr-only">Bring us a story worth filming.</span>
       <span class="fb fb-1" aria-hidden="true" data-fb>Bring us</span>
       <span class="fb fb-2" aria-hidden="true" data-fb>a story</span>
       <span class="fb fb-3" aria-hidden="true" data-fb>worth filming.</span>
@@ -294,14 +296,16 @@ function page({ file, title, desc, current = '', body, bodyClass = '', style = '
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(full)}</title>
-<meta name="claude:search" content="Website for Havenlicht, a fictional independent film studio in Rotterdam. Visitors browse eight films with their story, development, visual style and release, meet the team, hire the studio and send an enquiry. Cinematic light and dark sections, huge condensed type, a camera over a sky in the hero, viewfinder frames and scroll animation. A film production company portfolio site.">
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#0f1216">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${SITE_URL}img/og.jpg">
+<meta property="og:image" content="${SITE_URL || R}img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+${SITE_URL && file !== '404.html' ? `<link rel="canonical" href="${SITE_URL}${file === 'index.html' ? '' : file}">\n<meta property="og:url" content="${SITE_URL}${file === 'index.html' ? '' : file}">` : ''}
+${file === '404.html' ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="${R}favicon.svg" type="image/svg+xml">
 <script>(function(d){d.classList.replace('no-js','js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');try{if(sessionStorage.getItem('hl-cut'))d.classList.add('is-cut')}catch(e){}if(!d.classList.contains('is-cut'))d.classList.add('is-welcome')})(document.documentElement)</script>
 <script type="module" src="/src/main.js"></script>
@@ -1040,7 +1044,7 @@ function contact() {
         <div><dt class="mono">Hours</dt><dd>${studio.hours}</dd></div>
       </dl>
     </div>
-    <form class="form" id="enquiry" novalidate data-form data-r="rise">
+    <form class="form" id="enquiry" novalidate data-form data-to="${studio.email}" data-r="rise">
       <div class="form-steps" data-form-body>
         <div class="field">
           <label for="f-name">Your name</label>

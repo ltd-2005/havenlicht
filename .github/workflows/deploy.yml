@@ -5,6 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Public address of the site, ending in a slash. Change it here when the site moves to its own domain
+# (for example https://www.havenlicht.nl/). It feeds share cards, canonical links, sitemap.xml and the 404 page.
+env:
+  SITE_URL: https://ltd-2005.github.io/havenlicht/
+
 permissions:
   contents: read
   pages: write
@@ -21,10 +26,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: npm run check
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

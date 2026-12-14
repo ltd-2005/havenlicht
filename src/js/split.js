@@ -1,9 +1,16 @@
 // Splits text into masked words (and optionally letters) while keeping inline elements such as <strong class="k">.
-// Screen readers get the original text through aria-label on the element.
+// Screen readers get the original text: headings, links and buttons through aria-label, anything else (a <p>,
+// where aria-label is not allowed and is ignored by most screen readers) through a visually hidden copy.
+const NAMEABLE = /^(H[1-6]|A|BUTTON)$/;
 export function splitWords(el, { chars = false } = {}) {
   if (el.dataset.splitDone) return el;
   el.dataset.splitDone = '1';
-  if (!el.hasAttribute('aria-label') && !el.closest('[aria-hidden="true"]')) el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+  let copy = null;
+  if (!el.hasAttribute('aria-label') && !el.closest('[aria-hidden="true"]')) {
+    const text = el.textContent.replace(/\s+/g, ' ').trim();
+    if (NAMEABLE.test(el.tagName)) el.setAttribute('aria-label', text);
+    else { copy = document.createElement('span'); copy.className = 'sr-only'; copy.textContent = text; }
+  }
   const walk = (node) => {
     [...node.childNodes].forEach((n) => {
       if (n.nodeType === 3) {
@@ -30,5 +37,6 @@ export function splitWords(el, { chars = false } = {}) {
     });
   };
   walk(el);
+  if (copy) el.appendChild(copy);
   return el;
 }
