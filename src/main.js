@@ -64,8 +64,9 @@ async function boot() {
   E.initHalftone();
   E.initFootDots();
   E.initCursorPan();
-  E.initGhosts();
+  E.initGhosts(smooth);
   E.initKinetic(smooth.lenis);
+  E.initOffPause();
 
   // Triggers are refreshed in page order so pinned scenes push everything after them correctly.
   ScrollTrigger.sort();

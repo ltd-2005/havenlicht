@@ -6,14 +6,24 @@ import { reduced, $$ } from './env.js';
 
 export function initSmooth() {
   ScrollTrigger.config({ ignoreMobileResize: true });
-  gsap.config({ force3D: true });
+  // 'auto': an element is lifted onto its own GPU layer only while it moves and drops back afterwards. With true,
+  // every word, letter and card GSAP ever touched kept a 3D transform (and a layer) for good, and the browser spent
+  // several ms per frame sorting a few hundred layers.
+  gsap.config({ force3D: 'auto' });
   let lenis = null;
   if (!reduced) {
     lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    // Lenis runs first in each tick (prioritised), so it sets the scroll position while layout is still clean,
+    // ScrollTrigger reads it straight after, and every tween writes after that: one layout per frame.
+    gsap.ticker.add((t) => lenis.raf(t * 1000), false, true);
     gsap.ticker.lagSmoothing(0);
+    // While Lenis glides, the browser's own scroll event would make ScrollTrigger run a second full update
+    // (and a forced layout) per frame for a position it already has. Swallow it then; native scrolls still pass.
+    addEventListener('scroll', (e) => { if (lenis.isScrolling === 'smooth') e.stopImmediatePropagation(); }, { capture: true, passive: true });
   }
+  // Anything else that follows the scroll listens here: Lenis' event while it glides, the native one otherwise.
+  const onScroll = (fn) => { if (lenis) lenis.on('scroll', fn); addEventListener('scroll', fn, { passive: true }); };
   const to = (target) => {
     if (lenis) lenis.scrollTo(target, { offset: target === 0 ? 0 : -80, duration: 1.6, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
     else if (target === 0) window.scrollTo({ top: 0 });
@@ -46,12 +56,12 @@ export function initSmooth() {
     removeEventListener('touchmove', block);
     removeEventListener('keydown', keys);
   };
-  initScrollbar(lenis);
-  return { lenis, stop, start, to };
+  initScrollbar(lenis, onScroll);
+  return { lenis, stop, start, to, onScroll };
 }
 
 // Always-visible scrollbar: thumb follows the page, can be dragged, and the track can be clicked.
-function initScrollbar(lenis) {
+function initScrollbar(lenis, onScroll) {
   const bar = document.querySelector('.sbar');
   if (!bar) return;
   const thumb = bar.querySelector('.sbar-thumb');
@@ -65,9 +75,14 @@ function initScrollbar(lenis) {
     bar.hidden = doc <= innerHeight + 2;
     paint();
   };
-  const paint = () => { thumb.style.transform = `translateY(${((scrollY / max) * (track - th)).toFixed(1)}px)`; };
   const jump = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y); };
-  addEventListener('scroll', paint, { passive: true });
+  let lastT = '';
+  const paint = (e) => {
+    const y = e && typeof e.scroll === 'number' ? e.scroll : scrollY; // Lenis passes its own position: no layout read
+    const t = `translateY(${((y / max) * (track - th)).toFixed(1)}px)`;
+    if (t !== lastT) { lastT = t; thumb.style.transform = t; }
+  };
+  onScroll(paint);
   addEventListener('resize', measure);
   new ResizeObserver(measure).observe(document.body);
   let drag = null;

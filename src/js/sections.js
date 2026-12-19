@@ -461,12 +461,13 @@ export function initFooter() {
     const loop = () => {
       const r = wm.getBoundingClientRect();
       let busy = false;
+      const mids = chars.map((c) => { const b = c.getBoundingClientRect(); return b.left + b.width / 2; }); // all reads before any write
       chars.forEach((c, i) => {
-        const b = c.getBoundingClientRect();
-        const d = Math.abs(b.left + b.width / 2 - px) / (r.width * 0.16);
+        const d = Math.abs(mids[i] - px) / (r.width * 0.16);
         const t = on ? Math.max(0, 1 - d) : 0;
         const v = state[i] + (t - state[i]) * 0.14;
-        if (Math.abs(v - state[i]) > 0.002) { state[i] = v; c.style.setProperty('--p', v.toFixed(3)); busy = true; }
+        if (Math.abs(v - state[i]) > 0.002) { state[i] = v; c.style.setProperty('--p', v.toFixed(3)); c.classList.add('is-p'); busy = true; }
+        else if (state[i] && !t) { state[i] = 0; c.style.setProperty('--p', '0'); c.classList.remove('is-p'); } // settled: drop the transform
       });
       raf = busy || on ? requestAnimationFrame(loop) : 0;
     };

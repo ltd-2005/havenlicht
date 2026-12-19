@@ -7,26 +7,26 @@ export function initNav(smooth) {
   if (!nav) return;
   // Colour follows whatever section is under the nav right now, so jumps and pinned scenes never leave it wrong.
   // Inside the dark zone the colour flips once the zone is more than half way to night.
-  let raf = 0, lastLight = null, lastProbe = 0, tid = 0;
-  const probe = () => {
-    raf = 0;
-    lastProbe = performance.now();
-    const hit = document.elementsFromPoint(innerWidth / 2, 36).find((e) => !nav.contains(e) && e.closest('[data-theme]') && !e.closest('.sbar, .follow'));
-    const sec = hit && hit.closest('[data-theme]');
+  // Section edges are measured once per refresh (a pinned section counts by its pin spacer), so each scroll frame
+  // only compares numbers: no hit-testing and no computed-style reads, which used to force a layout 10 times a second.
+  let ranges = [], lastLight = null;
+  const measureRanges = () => {
+    const y = scrollY;
+    ranges = $$('[data-theme]').filter((el) => !nav.contains(el) && !el.closest('.sbar, .follow, .menu, .curtain')).map((el) => {
+      const r = (el.closest('.pin-spacer') || el).getBoundingClientRect();
+      return { el, top: r.top + y, bottom: r.bottom + y, zone: el.closest('[data-dark-zone]') };
+    });
+  };
+  const probe = (y = scrollY) => {
+    const at = y + 36;
+    let sec = null;
+    for (const r of ranges) if (at >= r.top && at < r.bottom) sec = r; // the last match is the innermost section
     if (!sec) return;
-    const zone = sec.closest('[data-dark-zone]');
-    const light = zone ? parseFloat(getComputedStyle(zone).getPropertyValue('--dk') || 0) < 0.5 : sec.dataset.theme === 'light';
+    const light = sec.zone ? (sec.zone._dk || 0) < 0.5 : sec.el.dataset.theme === 'light';
     if (light !== lastLight) { lastLight = light; nav.classList.toggle('on-light', light); }
   };
-  // The probe hit-tests and reads computed style, which forces layout, so it runs at most about 10 times a second.
-  const queue = () => {
-    if (raf || tid) return;
-    const wait = 100 - (performance.now() - lastProbe);
-    if (wait > 0) tid = setTimeout(() => { tid = 0; raf = requestAnimationFrame(probe); }, wait);
-    else raf = requestAnimationFrame(probe);
-  };
-  ScrollTrigger.addEventListener('refresh', queue);
-  queue();
+  ScrollTrigger.addEventListener('refresh', () => { measureRanges(); probe(); });
+  measureRanges(); probe();
   const hero = $('[data-hero], [data-film-hero]');
   let edge = 40, navScrolled = false, navHidden = false;
   const measure = () => { edge = hero ? hero.offsetHeight - 80 : 40; };
@@ -36,10 +36,10 @@ export function initNav(smooth) {
     start: 0, end: 'max',
     onUpdate: (self) => {
       const y = self.scroll();
+      probe(y);
       // only touch the classes when the state really changes: this runs on every scroll frame
       const sc = y > edge;
       if (sc !== navScrolled) { navScrolled = sc; nav.classList.toggle('is-scrolled', sc); }
-      queue();
       if (y < 200 || self.direction === -1) { if (navHidden) { navHidden = false; nav.classList.remove('is-hidden'); } }
       else if (!navHidden && self.getVelocity() > 400) { navHidden = true; nav.classList.add('is-hidden'); }
     },

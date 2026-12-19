@@ -70,8 +70,12 @@ main { position: relative; z-index: 2; display: block; outline: none; background
 p { max-width: 64ch; }
 
 /* Pointer-reactive letters (react.js). Wrapping heads only change colour, lift and scale, so nothing reflows. */
-.rc { display: inline-block; --p: 0; color: color-mix(in oklab, currentColor, var(--acc) calc(var(--p) * 90%)); transform: translateY(calc(var(--p) * -.08em)) scale(calc(1 + var(--p) * .12)); transform-origin: 50% 80%; }
-.ht .rc, .fh-title .rc { font-weight: calc(var(--w0, 500) + var(--p) * 300); transform: translateY(calc(var(--p) * -.04em)); }
+/* A letter only carries its colour mix and transform while it is lit (.is-p, set by react.js): a resting letter with an
+   identity transform still costs the browser a layer-tree node, and headings hold a few hundred letters. */
+.rc { display: inline-block; --p: 0; transform-origin: 50% 80%; }
+.rc.is-p { color: color-mix(in oklab, currentColor, var(--acc) calc(var(--p) * 90%)); transform: translateY(calc(var(--p) * -.08em)) scale(calc(1 + var(--p) * .12)); }
+.ht .rc, .fh-title .rc { font-weight: calc(var(--w0, 500) + var(--p) * 300); }
+.ht .rc.is-p, .fh-title .rc.is-p { transform: translateY(calc(var(--p) * -.04em)); }
 .rw { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: top; padding: .1em .04em .2em; margin: -.1em -.04em -.2em; }
 .rw.is-done, .is-revealed .rw { overflow: visible; }
 .rw-in { display: inline-block; }
@@ -368,7 +372,8 @@ a:hover .media-in > .ph, button:hover .media-in > .ph, a:hover .reel-img .ph { t
 .foot-base { width: min(100% - 2 * var(--m), 1600px); margin: clamp(50px, 8vh, 90px) auto 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); padding-top: 18px; border-top: 1px solid var(--line); }
 .wordmark { width: 100%; margin-top: 2vh; white-space: nowrap; line-height: .76; overflow: hidden; height: 15vw; text-align: center; }
 .wm-in { display: inline-flex; font-size: 24vw; font-weight: 600; letter-spacing: -.06em; color: #23272d; }
-.wm-ch { display: inline-block; --p: 0; color: color-mix(in oklab, #23272d, var(--sky) calc(var(--p) * 70%)); transform: translateY(calc(var(--p) * -12%)); }
+.wm-ch { display: inline-block; --p: 0; color: #23272d; }
+.wm-ch.is-p { color: color-mix(in oklab, #23272d, var(--sky) calc(var(--p) * 70%)); transform: translateY(calc(var(--p) * -12%)); }
 
 
 /* ---------- page heads ---------- */

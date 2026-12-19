@@ -34,9 +34,16 @@ export function initFootDots() {
   const f = $('[data-foot]');
   if (!f || reduced) return;
   f.classList.add('has-dots');
+  // The dots live on their own empty layer, so moving their centre restyles that one element, not the whole footer.
+  const dots = document.createElement('div');
+  dots.className = 'foot-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  f.prepend(dots);
+  // the touch-screen drift only runs while the footer is on screen
+  new IntersectionObserver(([e]) => dots.classList.toggle('is-on', e.isIntersecting)).observe(f);
   if (!finePointer) return;
   const o = { x: 50, y: 30 };
-  const set = () => { f.style.setProperty('--hx', `${o.x.toFixed(1)}%`); f.style.setProperty('--hy', `${o.y.toFixed(1)}%`); };
+  const set = () => { dots.style.setProperty('--hx', `${o.x.toFixed(1)}%`); dots.style.setProperty('--hy', `${o.y.toFixed(1)}%`); };
   const xTo = gsap.quickTo(o, 'x', { duration: 0.9, ease: 'power3.out', onUpdate: set });
   const yTo = gsap.quickTo(o, 'y', { duration: 0.9, ease: 'power3.out', onUpdate: set });
   f.addEventListener('pointermove', (e) => {
@@ -66,16 +73,23 @@ export function initCursorPan() {
   const heads = $$('.pagehead h1, .fh-title, .fh-media');
   if (!heads.length) return;
   const depth = (el) => (el.classList.contains('fh-media') ? -10 : 14);
+  // The translate is written on the element itself, once per frame: a custom property set here would be inherited
+  // by every letter span inside the title and restyle all of them on each pointer move.
+  let nx = 0, ny = 0, queued = false;
+  const write = () => {
+    queued = false;
+    heads.forEach((el) => { const d = depth(el); el.style.translate = `${(nx * d).toFixed(1)}px ${(ny * d * 0.6).toFixed(1)}px`; });
+  };
   addEventListener('pointermove', (e) => {
-    const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-    heads.forEach((el) => { const d = depth(el); el.style.setProperty('--tx', `${(nx * d).toFixed(1)}px`); el.style.setProperty('--ty', `${(ny * d * 0.6).toFixed(1)}px`); });
+    nx = e.clientX / innerWidth - 0.5; ny = e.clientY / innerHeight - 0.5;
+    if (!queued) { queued = true; requestAnimationFrame(write); }
   }, { passive: true });
 }
 
 // 3 + 4. Outlined words behind the type-only sections: slower than the page, and wider the further you scroll.
-export function initGhosts() {
+export function initGhosts(smooth) {
   const gs = $$('[data-ghost]');
-  if (finePointer) ghostHover(gs);
+  if (finePointer) ghostHover(gs, smooth);
   if (reduced) { gs.forEach((g) => g.classList.add('is-still')); return; }
   gs.forEach((g) => {
     // Widening is a horizontal scale on the compositor (it used to animate font-stretch, which re-laid-out and
@@ -112,7 +126,7 @@ export function initKinetic(lenis) {
 
 // Each letter of an outlined background word fills in while the pointer is over it. The words sit behind the content
 // (pointer-events none), so the section listens instead and tests the pointer against each letter's box.
-function ghostHover(gs) {
+function ghostHover(gs, smooth) {
   const words = gs.map((g) => {
     const text = g.textContent;
     g.textContent = '';
@@ -123,10 +137,9 @@ function ghostHover(gs) {
   const test = () => {
     queued = false;
     if (!cur) return;
-    cur.letters.forEach((l) => {
-      const r = l.getBoundingClientRect();
-      l.classList.toggle('on', px >= r.left && px <= r.right && py >= r.top && py <= r.bottom);
-    });
+    // all reads first, then the class writes, so one layout covers the whole word
+    const hits = cur.letters.map((l) => { const r = l.getBoundingClientRect(); return px >= r.left && px <= r.right && py >= r.top && py <= r.bottom; });
+    cur.letters.forEach((l, i) => { if (l.classList.contains('on') !== hits[i]) l.classList.toggle('on', hits[i]); });
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(test); } };
   words.forEach((w) => {
@@ -134,5 +147,15 @@ function ghostHover(gs) {
     w.host.addEventListener('pointerleave', () => { w.letters.forEach((l) => l.classList.remove('on')); if (cur === w) cur = null; });
   });
   // the word drifts while the page scrolls under a resting pointer, so keep testing then
-  addEventListener('scroll', () => { if (cur) ask(); }, { passive: true });
+  const onScroll = () => { if (cur) ask(); };
+  if (smooth && smooth.onScroll) smooth.onScroll(onScroll); else addEventListener('scroll', onScroll, { passive: true });
+}
+
+// Looping CSS animations (footer picture drift, light leak, REC dots, map ripples and pulse) stop while their section is
+// off screen. A running animation marks the page's style as changed on every frame, wherever it is.
+export function initOffPause() {
+  const els = $$('[data-foot], [data-map]');
+  if (reduced || !els.length) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-off', !e.isIntersecting)));
+  els.forEach((el) => { el.classList.add('is-off'); io.observe(el); });
 }

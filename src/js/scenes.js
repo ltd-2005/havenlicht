@@ -39,9 +39,20 @@ export function initMarquees() {
 // ---------- dark zone: the background and text shift to night colours as the zone fills the screen, and back as it leaves ----------
 export function initDarkZone() {
   $$('[data-dark-zone]').forEach((z) => {
-    if (reduced) { z.style.setProperty('--dk', 1); return; }
+    // two layers, both at the night amount, give exactly the old colour-mix plus texture: colour under, texture over
+    const [night, tex] = ['dz-night', 'dz-tex'].map((c) => { const d = document.createElement('div'); d.className = c; d.setAttribute('aria-hidden', 'true'); return d; });
+    z.prepend(night, tex);
+    // z._dk is the current night amount (0 to 1); the nav reads it instead of computed style
+    const set = (v) => {
+      z._dk = v;
+      const o = v.toFixed(3);
+      night.style.opacity = o; tex.style.opacity = o;
+      const on = v >= 0.5;
+      if (on !== z.classList.contains('is-night')) z.classList.toggle('is-night', on);
+    };
+    if (reduced) { set(1); return; }
     let a = 0, b = 0;
-    const paint = () => z.style.setProperty('--dk', (a * (1 - b)).toFixed(3));
+    const paint = () => set(a * (1 - b));
     paint();
     ScrollTrigger.create({ trigger: z, start: 'top 85%', end: 'top 25%', scrub: true, onUpdate: (s) => { a = s.progress; paint(); }, onLeaveBack: () => { a = 0; paint(); } });
     ScrollTrigger.create({ trigger: z, start: 'bottom 75%', end: 'bottom 15%', scrub: true, onUpdate: (s) => { b = s.progress; paint(); } });
@@ -119,10 +130,11 @@ export function initFootReveal() {
   if (!f) return;
   const img = $('[data-foot-img]', f), lines = $$('[data-fb]', f);
   if (reduced) return;
-  gsap.set(f, { '--iris': '18%' });
+  // The aperture is the footer's own clip-path, written directly: a custom property here was inherited by every
+  // element in the footer and restyled all of them on each scroll frame.
   const tl = gsap.timeline({ scrollTrigger: { trigger: f, start: 'top bottom', end: 'top 15%', scrub: 0.6 } });
   if (img) tl.fromTo($('.foot-pan', img), { scale: 1.35 }, { scale: 1, ease: 'none' }, 0);
-  tl.to(f, { '--iris': '150%', ease: 'none' }, 0)
+  tl.fromTo(f, { clipPath: 'circle(18% at 50% 0%)' }, { clipPath: 'circle(150% at 50% 0%)', ease: 'none' }, 0)
     .fromTo(lines[0], { xPercent: -40 }, { xPercent: 0, ease: 'none' }, 0)
     .fromTo(lines[1], { xPercent: 30 }, { xPercent: 0, ease: 'none' }, 0)
     .fromTo(lines[2], { xPercent: -25 }, { xPercent: 0, ease: 'none' }, 0);

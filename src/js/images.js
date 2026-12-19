@@ -69,10 +69,8 @@ const release = (img) => {
   });
   if (img.hasAttribute('data-hold-src')) { img.setAttribute('src', img.getAttribute('data-hold-src')); img.removeAttribute('data-hold-src'); }
 };
-const onScreen = (img) => {
-  const r = (img.closest('.ph') || img).getBoundingClientRect();
-  return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-};
+const inView = (r) => r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+const onScreen = (img) => inView((img.closest('.ph') || img).getBoundingClientRect());
 
 function fetchNow(img, high = false, decode = true) {
   if (img._ahead) return img._ahead;
@@ -137,7 +135,7 @@ export function initPhotos() {
   const near = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     near.unobserve(e.target);
-    if (onScreen(e.target)) fetchNow(e.target, true);
+    if (inView(e.boundingClientRect)) fetchNow(e.target, true); // the observer already measured it: no layout read
     else first.then(() => fetchNow(e.target));
   }), { rootMargin: '250% 250% 250% 250%' });
   manage = (img) => { if (!lazy.includes(img)) lazy.push(img); near.observe(img); };
