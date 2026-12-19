@@ -27,7 +27,7 @@ export function initReveals(root = document) {
     ScrollTrigger.create({
       trigger: el, start: 'top 88%', once: true,
       onEnter: () => {
-        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04, onComplete: () => el.classList.add('is-revealed') });
+        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04, clearProps: 'transform', onComplete: () => el.classList.add('is-revealed') });
         if (el.hasAttribute('data-react')) gsap.delayedCall(0.5, () => sweep(el));
       },
     });

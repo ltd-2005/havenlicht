@@ -16,18 +16,22 @@
 .tx-reed { position: relative; isolation: isolate; }
 .tx-reed::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--tx-reed) 0 100% / var(--tx-reed-size, 600px 400px) repeat-x; -webkit-mask-image: linear-gradient(0deg, #000, transparent 45%); mask-image: linear-gradient(0deg, #000, transparent 45%); opacity: .42; }
 
-/* ---------- dark zone: --dk runs 0 to 1 with scroll; every colour inside mixes between day and night ---------- */
-.dz { --dk: 0; --p: calc(var(--dk) * 100%); position: relative; isolation: isolate;
-  background-color: color-mix(in srgb, var(--night) var(--p), var(--page));
-  color: color-mix(in srgb, #eef2f6 var(--p), var(--ink)); }
-.dz::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--dk);
-  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 120px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 120px), var(--tx-night) 0 0 / var(--tx-night-size, 420px 420px); }
+/* ---------- dark zone: the night colour and its texture fade in with scroll on two compositor layers (.dz-night, .dz-tex: opacity only),
+   and the text colours cross over in one short transition when the night passes half way, so the zone never restyles
+   every element inside it on each scroll frame. --dkp is registered so the crossover can be a smooth transition. ---------- */
+@property --dkp { syntax: '<percentage>'; inherits: true; initial-value: 0%; }
+.dz { --dkp: 0%; position: relative; isolation: isolate; background-color: var(--page);
+  color: color-mix(in srgb, #eef2f6 var(--dkp), var(--ink)); transition: --dkp .5s cubic-bezier(.16, 1, .3, 1); }
+.dz.is-night { --dkp: 100%; }
+.dz-night, .dz-tex { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; will-change: opacity; }
+.dz-night { background: var(--night); }
+.dz-tex { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 120px), repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 120px), var(--tx-night) 0 0 / var(--tx-night-size, 420px 420px); }
 .dz > [data-theme='dark'] { background: transparent; color: inherit;
-  --fg: color-mix(in srgb, #eef2f6 var(--p), var(--ink));
-  --acc: color-mix(in srgb, var(--sky) var(--p), var(--blue));
-  --soft-c: color-mix(in srgb, #9fb4c9 var(--p), var(--soft));
-  --mut: color-mix(in srgb, #a3b0bd var(--p), #5f6f81);
-  --line: color-mix(in srgb, rgba(238, 242, 246, .16) var(--p), rgba(14, 22, 33, .12)); }
+  --fg: color-mix(in srgb, #eef2f6 var(--dkp), var(--ink));
+  --acc: color-mix(in srgb, var(--sky) var(--dkp), var(--blue));
+  --soft-c: color-mix(in srgb, #9fb4c9 var(--dkp), var(--soft));
+  --mut: color-mix(in srgb, #a3b0bd var(--dkp), #5f6f81);
+  --line: color-mix(in srgb, rgba(238, 242, 246, .16) var(--dkp), rgba(14, 22, 33, .12)); }
 
 /* ---------- marquees ---------- */
 .mq { padding: clamp(26px, 4.4vh, 48px) 0; overflow: hidden; border-block: 1px solid var(--line); }
@@ -180,7 +184,7 @@
 .res-grid .fig-n { color: var(--blue); font-weight: 600; }
 
 /* ---------- footer: aperture reveal, arched window with a slow moving picture, text set around it ---------- */
-.foot { padding-top: 0; clip-path: circle(var(--iris, 150%) at 50% 0%); }
+.foot { padding-top: 0; }
 .foot-stage { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-top: clamp(90px, 14vh, 170px); }
 .foot-img { grid-column: 2 / span 10; grid-row: 1; position: relative; overflow: hidden; aspect-ratio: 21/9; border-radius: 50% 50% 18px 18px / 46% 46% 18px 18px; isolation: isolate; }
 .foot-pan { position: absolute; inset: -4%; }
@@ -365,12 +369,12 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 
 /* Footer dot field that gathers around the cursor (a slow drifting patch on touch screens). */
 .foot.has-dots { isolation: isolate; }
-.foot.has-dots::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+.foot-dots { position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(circle, rgba(156, 196, 234, .55) 1.4px, transparent 2px) 0 0 / 10px 10px;
   -webkit-mask: radial-gradient(circle 340px at var(--hx, 72%) var(--hy, 30%), #000, rgba(0, 0, 0, .25) 45%, transparent 100%);
   mask: radial-gradient(circle 340px at var(--hx, 72%) var(--hy, 30%), #000, rgba(0, 0, 0, .25) 45%, transparent 100%); }
-@media (hover: none) { .foot.has-dots::before { animation: dots-drift 14s ease-in-out infinite alternate; } }
-@property --hx { syntax: '<percentage>'; inherits: true; initial-value: 72%; }
+@media (hover: none) { .foot-dots.is-on { animation: dots-drift 14s ease-in-out infinite alternate; } }
+@property --hx { syntax: '<percentage>'; inherits: false; initial-value: 72%; }
 @keyframes dots-drift { from { --hx: 20%; } to { --hx: 80%; } }
 
 /* Cursor pan: photos sit slightly enlarged and drift against the cursor. Uses the separate translate/scale properties so it never fights GSAP's transform. */
@@ -433,3 +437,6 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 /* Outlined background words: each letter fills while the pointer is over it (see ghostHover in effects.js). */
 .ghost .gl { transition: color .28s var(--settle, cubic-bezier(.16, 1, .3, 1)), -webkit-text-stroke-color .28s var(--settle, cubic-bezier(.16, 1, .3, 1)); }
 .ghost .gl.on { color: rgba(47, 108, 174, .2); -webkit-text-stroke-color: rgba(47, 108, 174, .55); }
+
+/* Looping animations pause off screen (effects.js initOffPause, hero.js for the hero). */
+.motion .is-off .foot-pan .ph, .motion .is-off .foot-leak, .motion .is-off .foot-rec i, .motion .is-off .m-ripples path, .motion .is-off .m-pulse, .motion .hero.is-off .cam-tally { animation-play-state: paused; }

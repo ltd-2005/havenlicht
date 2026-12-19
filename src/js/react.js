@@ -7,8 +7,11 @@ const items = []; // { el, chars:[{s, cx, cy, p, t}], r }
 let px = -9999, py = -9999, running = false, lastMove = 0;
 
 // A letter and its mirror (the outline copy of the hero title) get the same value from the same line, so they can never differ.
+// The is-p class switches the letter's transform on only while it is lit (see .rc in main.css).
 function put(c, v) {
   const t = v.toFixed(3);
+  const lit = v > 0;
+  if (lit !== !!c.lit) { c.lit = lit; c.s.classList.toggle('is-p', lit); if (c.m) c.m.classList.toggle('is-p', lit); }
   c.s.style.setProperty('--p', t);
   if (c.m) c.m.style.setProperty('--p', t);
 }
@@ -25,19 +28,21 @@ function frame() {
   const now = performance.now();
   const idle = now - lastMove > 1200;
   // Reads first, writes after: one layout per frame, however many headings are on screen.
-  // A heading that is at rest and nowhere near the pointer is skipped without being measured.
+  // A heading that is at rest and nowhere near the pointer is skipped without being measured. Once the pointer has
+  // rested, nothing is measured at all: sweeps and fade-outs do not depend on where the heading is, and reading its
+  // box during a scroll would force a layout right after the scroll tweens have written.
   const live = [];
   for (const it of items) {
     if (!it.visible || (idle && !it.sweep && !it.live)) continue;
-    live.push([it, it.el.getBoundingClientRect()]);
+    live.push([it, idle ? null : it.el.getBoundingClientRect()]);
   }
   for (const [it, r] of live) {
-    const far = !it.sweep && !it.live && (px < r.left - it.radius || px > r.right + it.radius || py < r.top - it.radius || py > r.bottom + it.radius);
+    const far = r && !it.sweep && !it.live && (px < r.left - it.radius || px > r.right + it.radius || py < r.top - it.radius || py > r.bottom + it.radius);
     if (far) continue;
     let any = false;
     for (const c of it.chars) {
       let target = 0;
-      if (!idle || it.sweep) {
+      if (r) {
         const dx = r.left + c.cx - px, dy = r.top + c.cy - py;
         const d = Math.sqrt(dx * dx + dy * dy * 1.6);
         const k = Math.max(0, 1 - d / it.radius);

@@ -111,3 +111,16 @@ These were tuned on purpose, after measuring:
 - The hero title is two copies (solid behind the camera, outline in front) that share letter state through
   `data-react-mirror`. Do not give them separate state.
 - Photo loading order in `src/js/images.js` (first screen first, others held until it settles, capped at 2x).
+- Lenis runs first in GSAP's ticker, and the browser's own scroll event is swallowed while Lenis glides, so
+  ScrollTrigger updates once per frame on a clean layout. Anything else that follows the scroll uses
+  `smooth.onScroll(fn)`, not a raw `scroll` listener.
+- GSAP uses `force3D: 'auto'`. With `true`, every word, letter and card it ever moved kept its own GPU layer.
+- Do not set animated custom properties on a parent whose children read them (it restyles the whole subtree each
+  frame). The dark zone fades two opacity layers (`.dz-night`, `.dz-tex`) and flips its text colours once at the half
+  way point; the footer aperture writes `clip-path` directly; the footer dots and title pan write to one element.
+- Letters (`.rc`, `.wm-ch`) only carry a transform while lit (`is-p` class): resting identity transforms on a few
+  hundred letters cost several ms per frame in layer work.
+- The nav colour comes from section edges measured on refresh, never from hit-testing or computed style per frame.
+- Measuring: `scripts/perf/scroll.cjs` (frame times per section at 4x CPU throttle, desktop and phone) and
+  `scripts/perf/slow.cjs` (first screen on a 2 Mbps, 150 ms link; serve `dist` with `scripts/perf/serve-gzip.cjs`).
+  Both need Playwright. The cloud test machine is noisy: compare several interleaved runs, not one.
