@@ -3,7 +3,7 @@ import './styles/v3.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
-import { wait } from './js/env.js';
+import { wait, reduced } from './js/env.js';
 import { initSmooth } from './js/smooth.js';
 import { initRoll, initMagnetic, initFollow, initTilt, initCard3D } from './js/pointer.js';
 import { initReact } from './js/react.js';
@@ -16,6 +16,7 @@ import * as C from './js/scenes.js';
 import { runWelcome } from './js/welcome.js';
 import * as E from './js/effects.js';
 import { initPhotos } from './js/images.js';
+import { startGovernor } from './js/quality.js';
 
 gsap.registerPlugin(ScrollTrigger, Flip);
 history.scrollRestoration = 'manual';
@@ -74,6 +75,7 @@ async function boot() {
   if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) smooth.to(t); } else scrollTo(0, 0);
   await welcome;
   lift(heroIntro);
+  if (!reduced) setTimeout(startGovernor, 1500); // after the intro, so its one-off work is not counted
   addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }
 

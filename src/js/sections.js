@@ -5,6 +5,11 @@ import { Flip } from 'gsap/Flip';
 import { reduced, finePointer, desktop, $, $$, trapFocus } from './env.js';
 import { parkPhotos } from './images.js';
 
+// Pins engage exactly at their start where Lenis drives the scroll (mouse and trackpad): it moves the page and
+// ScrollTrigger in the same frame, so pinning early only made the section hop a few px. Touch scrolling runs off the
+// main thread, where pinning a little early still hides the one-frame lag.
+const PIN_EARLY = finePointer ? 0 : 1;
+
 const refreshSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 950); }; })();
 
 // Rolling digits: each column slides to its digit.
@@ -53,7 +58,7 @@ export function initReelStrip() {
     const tw = gsap.to(track, {
       x: () => -dist(), ease: 'none',
       scrollTrigger: {
-        trigger: sec, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
+        trigger: sec, start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 1, anticipatePin: PIN_EARLY, invalidateOnRefresh: true,
         onRefresh: measure,
         onUpdate: (self) => {
           bar.style.transform = `scaleX(${self.progress.toFixed(4)})`;
@@ -88,7 +93,7 @@ export function initGrow() {
   }
   gsap.set(cap, { autoAlpha: 0, y: 40 });
   const mobile = innerWidth < 901;
-  gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: mobile ? '+=140%' : '+=220%', pin: true, scrub: 0.8, anticipatePin: 1 } })
+  gsap.timeline({ scrollTrigger: { trigger: stage, start: 'top top', end: mobile ? '+=140%' : '+=220%', pin: true, scrub: 0.8, anticipatePin: PIN_EARLY } })
     .fromTo(frame, { clipPath: mobile ? 'inset(30% 20% 30% 20% round 14px)' : 'inset(34% 39% 34% 39% round 14px)' }, { clipPath: mobile ? 'inset(6% 4% 6% 4% round 14px)' : 'inset(7% 4% 7% 4% round 14px)', ease: 'power2.in', duration: 1 }, 0)
     .fromTo('.grow-img', { scale: 1.3 }, { scale: 1, ease: 'none', duration: 1 }, 0)
     .to(words[0], { xPercent: -60, autoAlpha: 0, ease: 'power2.in', duration: 0.7 }, 0)
@@ -380,7 +385,7 @@ export function initTimeline() {
   mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)', () => {
     let cur = 0;
     const st = ScrollTrigger.create({
-      trigger: $('.tl-pin', sec), start: 'top top', end: () => `+=${items.length * innerHeight * 0.55}`, pin: true, scrub: true, anticipatePin: 1,
+      trigger: $('.tl-pin', sec), start: 'top top', end: () => `+=${items.length * innerHeight * 0.55}`, pin: true, scrub: true, anticipatePin: PIN_EARLY,
       onUpdate: (s) => {
         bar.style.transform = `scaleX(${s.progress.toFixed(4)})`;
         const j = Math.min(items.length - 1, Math.floor(s.progress * items.length));

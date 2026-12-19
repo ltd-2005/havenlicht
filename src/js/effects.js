@@ -8,12 +8,13 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { finePointer, reduced, $, $$ } from './env.js';
+import { isLite } from './quality.js';
 
 const PHOTOS = '.media .ph, .gal .ph, .ch-side-img .ph, .stack-img .ph, .hire-img .ph, .silo-img .ph, .fit-img .ph, .reel-img .ph, .fh-media .ph, .grow-img .ph, .foot-pan .ph, .cr-slide .ph, .person-card .ph';
 
 // 1a. Halftone print-in
 export function initHalftone() {
-  if (reduced) return;
+  if (reduced || isLite()) return; // lite: this device already struggled earlier in the visit (see quality.js)
   const els = $$(PHOTOS);
   els.forEach((el) => el.classList.add('dt'));
   document.documentElement.classList.add('dither');

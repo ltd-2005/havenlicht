@@ -124,3 +124,7 @@ These were tuned on purpose, after measuring:
 - Measuring: `scripts/perf/scroll.cjs` (frame times per section at 4x CPU throttle, desktop and phone) and
   `scripts/perf/slow.cjs` (first screen on a 2 Mbps, 150 ms link; serve `dist` with `scripts/perf/serve-gzip.cjs`).
   Both need Playwright. The cloud test machine is noisy: compare several interleaved runs, not one.
+- `src/js/quality.js` steps a struggling device down to "lite" for the visit (no halftone print-in). It is tuned on a
+  software renderer, which already trips it at normal CPU speed; if real laptops lose the print-in too often, raise
+  the 24 ms threshold rather than removing the watcher. Clear `hl-lite` from session storage to test the full effects.
+- Pins use `anticipatePin: 0` with a mouse (Lenis) and `1` on touch; with Lenis, pinning early made sections hop.
