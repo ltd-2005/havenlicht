@@ -124,6 +124,12 @@ These were tuned on purpose, after measuring:
 - Measuring: `scripts/perf/scroll.cjs` (frame times per section at 4x CPU throttle, desktop and phone) and
   `scripts/perf/slow.cjs` (first screen on a 2 Mbps, 150 ms link; serve `dist` with `scripts/perf/serve-gzip.cjs`).
   Both need Playwright. The cloud test machine is noisy: compare several interleaved runs, not one.
+  `scripts/perf/reveal-time.cjs` measures how long a photo takes to be fully shown once it enters the screen.
+- Photo reveals run at twice the speed of text reveals (`PHOTO_SPEED` in `reveal.js`; the halftone, fade, swap and
+  hover-preview timings in the CSS and `sections.js` follow the same rule). Keep new photo reveals at half the duration
+  of their text counterpart.
+- Do not end tweens with GSAP `clearProps: 'transform'` on many elements: it re-reads the computed style of each one as
+  it finishes. Use `unset()` from `env.js`, once, in the tween's `onComplete`.
 - `src/js/quality.js` steps a struggling device down to "lite" for the visit (no halftone print-in). It is tuned on a
   software renderer, which already trips it at normal CPU speed; if real laptops lose the print-in too often, raise
   the 24 ms threshold rather than removing the watcher. Clear `hl-lite` from session storage to test the full effects.

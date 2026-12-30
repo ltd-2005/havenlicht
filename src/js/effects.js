@@ -25,7 +25,7 @@ export function initHalftone() {
     const el = e.target;
     el.classList.add('dt-in');
     el.addEventListener('animationend', () => done(el), { once: true });
-    setTimeout(() => done(el), 2200); // never leave a photo half printed
+    setTimeout(() => done(el), 1100); // never leave a photo half printed
   }), { rootMargin: '0px 0px -8% 0px' });
   els.forEach((el) => io.observe(el));
 }

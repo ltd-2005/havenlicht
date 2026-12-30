@@ -131,7 +131,7 @@
 .circ-r { color: var(--mut); }
 .circ-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #fff; transform: scale(0) rotate(-45deg); transition: transform .5s var(--settle); }
 .circ-row:hover .circ-ico, .circ-row:focus-visible .circ-ico { transform: none; }
-.circ-float { position: fixed; left: 0; top: 0; z-index: 60; width: clamp(220px, 20vw, 320px); aspect-ratio: 4/3; margin: -120px 0 0 36px; overflow: hidden; border-radius: 10px; pointer-events: none; clip-path: inset(50% round 10px); transition: clip-path .6s var(--settle); }
+.circ-float { position: fixed; left: 0; top: 0; z-index: 60; width: clamp(220px, 20vw, 320px); aspect-ratio: 4/3; margin: -120px 0 0 36px; overflow: hidden; border-radius: 10px; pointer-events: none; clip-path: inset(50% round 10px); transition: clip-path .3s var(--settle); }
 .circ-float.is-on { clip-path: inset(0 round 10px); }
 .circ-pic .ph { width: 100%; }
 .circ-pic .ph-cap { display: none; }
@@ -356,8 +356,15 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 /* Halftone print-in: a dot screen grows until the photo is solid, then the mask is dropped. */
 @property --dot { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .dither .dt:not(.dt-done) { -webkit-mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px)) 0 0 / 9px 9px; mask: radial-gradient(circle, #000 var(--dot), transparent calc(var(--dot) + .6px)) 0 0 / 9px 9px; }
-.dither .dt.dt-in { animation: dt-print 1.25s cubic-bezier(.33, 0, .2, 1) forwards; }
+.dither .dt.dt-in { animation: dt-print .625s cubic-bezier(.33, 0, .2, 1) forwards; }
 @keyframes dt-print { 0% { --dot: 0px; } 70% { --dot: 4.6px; } 100% { --dot: 7px; } }
+/* The 9 px dot screen is solid once a dot's radius passes 6.36 px (half the cell diagonal), 84% of the way through the
+   curve above. Where linear() is supported, run only that visible part (the same curve, sampled at 25 stops), so the
+   mask stops repainting the photo about 0.1 s sooner. Older browsers keep the full curve. */
+@supports (animation-timing-function: linear(0, 1)) {
+  .dither .dt.dt-in { animation: dt-print-cut .525s linear(0, .006, .028, .07, .138, .226, .318, .401, .469, .524, .569, .605, .634, .657, .676, .69, .701, .709, .715, .718, .719, .739, .82, .927, 1) forwards; }
+  @keyframes dt-print-cut { from { --dot: 0px; } to { --dot: 6.4px; } }
+}
 
 /* Halftone shade on the dark closing banners and the dark numbers section: dots that thin out across the panel. */
 .banner-plain::before, .nums::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -395,7 +402,7 @@ html:has(.nav:not(.is-hidden)) .subnav { top: var(--nav-h); }
 
 /* Real photos: a tiny blurred preview sits under each one, and the photo fades in once it has loaded and decoded. */
 .ph.has-img { background-size: cover; background-position: center; }
-.js .ph img[data-photo] { opacity: 0; transition: opacity .5s ease-out; }
+.js .ph img[data-photo] { opacity: 0; transition: opacity .25s ease-out; }
 .js .ph img[data-photo].ok { opacity: 1; }
 .hero-camera picture { display: block; }
 .ph.has-img .ph-cap { display: none; } /* a real photo needs no caption naming the shot */

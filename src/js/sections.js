@@ -2,7 +2,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Flip } from 'gsap/Flip';
-import { reduced, finePointer, desktop, $, $$, trapFocus } from './env.js';
+import { reduced, finePointer, desktop, $, $$, trapFocus, unset } from './env.js';
 import { parkPhotos } from './images.js';
 
 // Pins engage exactly at their start where Lenis drives the scroll (mouse and trackpad): it moves the page and
@@ -176,8 +176,8 @@ export function initQuotes() {
     } });
     if (!imgs.length) return;
     old.classList.remove('is-on'); imgs[i].classList.add('is-on');
-    gsap.fromTo(imgs[i], { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power4.inOut' });
-    gsap.fromTo(imgs[i].querySelector('.ph'), { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' });
+    gsap.fromTo(imgs[i], { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power4.inOut' });
+    gsap.fromTo(imgs[i].querySelector('.ph'), { scale: 1.25 }, { scale: 1, duration: 0.7, ease: 'expo.out' });
   };
   $('[data-quote-next]', sec).addEventListener('click', () => show((i + 1) % qs.length, 1));
   $('[data-quote-prev]', sec).addEventListener('click', () => show((i - 1 + qs.length) % qs.length, -1));
@@ -232,7 +232,7 @@ export function initWork() {
     if (reduced) { refreshSoon(); return; }
     Flip.from(state, {
       duration: 0.9, ease: 'power3.inOut', absolute: true, nested: true, stagger: 0.03,
-      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'expo.out' }),
+      onEnter: (els) => gsap.fromTo(els, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'expo.out' }),
       onLeave: (els) => gsap.to(els, { autoAlpha: 0, scale: 0.9, duration: 0.4 }),
       onComplete: () => ScrollTrigger.refresh(),
     });
@@ -357,8 +357,8 @@ export function initLightbox(smooth) {
     stage.replaceChildren(ph);
     n.textContent = `${i + 1} of ${btns.length}`;
     if (!reduced) {
-      gsap.fromTo(ph, { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : d < 0 ? 'inset(0% 100% 0% 0%)' : 'inset(10% 10% 10% 10%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power4.inOut' });
-      gsap.fromTo(ph, { scale: 1.12 }, { scale: 1, duration: 1.2, ease: 'expo.out' });
+      gsap.fromTo(ph, { clipPath: d > 0 ? 'inset(0% 0% 0% 100%)' : d < 0 ? 'inset(0% 100% 0% 0%)' : 'inset(10% 10% 10% 10%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.45, ease: 'power4.inOut' });
+      gsap.fromTo(ph, { scale: 1.12 }, { scale: 1, duration: 0.6, ease: 'expo.out' });
     }
   };
   const m = modal(lb, { onOpen: (j) => show(j) }, smooth);
@@ -458,7 +458,7 @@ export function initFooter() {
   new ResizeObserver(fit).observe(wm);
   if (!reduced) {
     gsap.set(chars, { yPercent: 105 });
-    ScrollTrigger.create({ trigger: wm, start: 'top 95%', once: true, onEnter: () => gsap.to(chars, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.04, clearProps: 'transform' }) });
+    ScrollTrigger.create({ trigger: wm, start: 'top 95%', once: true, onEnter: () => gsap.to(chars, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.04, onComplete: () => unset(chars, ['transform']) }) });
   }
   if (finePointer && !reduced) {
     const state = chars.map(() => 0);

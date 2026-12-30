@@ -62,16 +62,18 @@ export function initHero() {
     const chars = $$('.ht .rc', hero);
     const per = chars.length / 2; // solid letters first, then their outline twins: both copies share one stagger so twins always start together
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('.hero-sky', { scale: 1.18, duration: 2.4 }, 0)
-      .from('.hero-clouds', { autoAlpha: 0, scale: 1.1, duration: 2.2, stagger: 0.2 }, 0)
+    // Pictures (sky, clouds, camera, polaroid) reveal twice as fast as the type around them.
+    tl.from('.hero-sky', { scale: 1.18, duration: 1.2 }, 0)
+      .from('.hero-clouds', { autoAlpha: 0, scale: 1.1, duration: 1.1, stagger: 0.1 }, 0)
       .from(chars, { yPercent: 110, rotate: 6, autoAlpha: 0, duration: 1.3, stagger: (i) => (i % per) * 0.05 }, 0.15)
       .from('.hero-lines i:first-child', { scaleX: 0, duration: 1.6, ease: 'power4.inOut' }, 0.1)
       .from('.hero-lines i:not(:first-child)', { scaleY: 0, duration: 1.6, ease: 'power4.inOut', stagger: 0.1 }, 0.25)
       .from('.hero-wm', { yPercent: 40, autoAlpha: 0, duration: 2 }, 0.3)
-      .from(cam, { yPercent: 18, scale: .9, rotation: -6, autoAlpha: 0, duration: 1.8 }, 0.45)
-      .to('[data-hero-in]', { opacity: 1, duration: 1, stagger: 0.12 }, 0.9)
-      .from('[data-hero-in]', { y: 30, duration: 1.2, stagger: 0.12 }, 0.9)
-      .from('.hero-polaroid', { yPercent: 60, rotation: 14, duration: 1.6, ease: 'back.out(1.4)' }, 1)
+      .from(cam, { yPercent: 18, scale: .9, rotation: -6, autoAlpha: 0, duration: 0.9 }, 0.225)
+      .to('[data-hero-in]:not(.hero-polaroid)', { opacity: 1, duration: 1, stagger: 0.12 }, 0.9)
+      .from('[data-hero-in]:not(.hero-polaroid)', { y: 30, duration: 1.2, stagger: 0.12 }, 0.9)
+      .to('.hero-polaroid', { opacity: 1, duration: 0.5 }, 0.45)
+      .from('.hero-polaroid', { yPercent: 60, rotation: 14, duration: 0.8, ease: 'back.out(1.4)' }, 0.5)
       .add(() => titles.forEach((t) => sweep(t, 1.8)), 1.4);
     return tl;
   };
@@ -92,8 +94,9 @@ export function initFilmHero() {
     const title = $('.fh-title', fh);
     const chars = $$('.rc', title);
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('[data-fh-media]', { scale: 1.2, duration: 2.2 }, 0)
-      .from('[data-fh-media]', { clipPath: 'inset(12% 12% 12% 12%)', duration: 1.4, ease: 'power4.inOut' }, 0)
+    // the cover photo reveals twice as fast as the title
+    tl.from('[data-fh-media]', { scale: 1.2, duration: 1.1 }, 0)
+      .from('[data-fh-media]', { clipPath: 'inset(12% 12% 12% 12%)', duration: 0.7, ease: 'power4.inOut' }, 0)
       .from(chars, { yPercent: 110, rotate: 6, autoAlpha: 0, duration: 1.2, stagger: 0.045 }, 0.4)
       .to('[data-hero-in]', { opacity: 1, duration: 1, stagger: 0.12 }, 0.9)
       .from('[data-hero-in]', { y: 24, duration: 1.1, stagger: 0.12 }, 0.9)
