@@ -8,6 +8,19 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// End-of-tween cleanup that only writes. GSAP's clearProps on a transform re-reads each element's computed style as
+// it finishes (a forced style recalc per element, wedged between other tweens' writes, so a staggered heading paid
+// one per word). This removes the inline values, tells GSAP to re-read next time, and never reads layout.
+export function unset(els, props) {
+  const tf = props.includes('transform');
+  for (const e of els) {
+    const s = e.style;
+    for (const p of props) s.removeProperty(p);
+    if (!tf) continue;
+    if (s.translate === 'none') { s.removeProperty('translate'); s.removeProperty('scale'); s.removeProperty('rotate'); }
+    if (e._gsap) e._gsap.uncache = 1;
+  }
+}
 export const ease = { settle: 'expo.out', architect: 'power4.inOut', quiet: 'sine.inOut' };
 
 // Focus trap for dialogs; returns a release function.

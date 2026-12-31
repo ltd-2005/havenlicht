@@ -1,7 +1,7 @@
 // Declarative reveals: [data-split] heads, [data-r] blocks, [data-scrub] text, [data-parallax], [data-count].
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { reduced, lowPower, $$ } from './env.js';
+import { reduced, lowPower, $$, unset } from './env.js';
 import { splitWords } from './split.js';
 import { sweep } from './react.js';
 
@@ -10,6 +10,9 @@ const KINDS = {
   growUp: { from: { scaleY: 0, transformOrigin: '50% 100%' }, to: { scaleY: 1, duration: 1.2, ease: 'expo.out' } },
   dropTilt: { from: { y: 32, autoAlpha: 0 }, to: { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out' } },
 };
+// Blocks that hold a photo reveal twice as fast as text blocks (duration and stagger delay both halved).
+const PHOTO_SPEED = 0.5;
+const TF = ['transform'], TF_FADE = ['transform', 'opacity', 'visibility'];
 const CLIPS = {
   clipUp: 'inset(100% 0% 0% 0%)',
   clipL: 'inset(0% 100% 0% 0%)',
@@ -27,7 +30,7 @@ export function initReveals(root = document) {
     ScrollTrigger.create({
       trigger: el, start: 'top 88%', once: true,
       onEnter: () => {
-        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04, clearProps: 'transform', onComplete: () => el.classList.add('is-revealed') });
+        gsap.to(words, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.04, onComplete: () => { unset(words, TF); el.classList.add('is-revealed'); } });
         if (el.hasAttribute('data-react')) gsap.delayedCall(0.5, () => sweep(el));
       },
     });
@@ -39,7 +42,9 @@ export function initReveals(root = document) {
     el.classList.add('r-ready');
     if (reduced || kind === 'none') return;
     const sibs = [...el.parentElement.children].filter((s) => s.hasAttribute('data-r'));
-    const delay = Math.min(sibs.indexOf(el), 5) * 0.09;
+    const photo = el.matches('.ph') || !!el.querySelector('.ph');
+    const sp = photo ? PHOTO_SPEED : 1;
+    const delay = Math.min(sibs.indexOf(el), 5) * 0.09 * sp;
     if (CLIPS[kind]) {
       const ph = el.querySelector('.ph') || el;
       gsap.set(el, { clipPath: CLIPS[kind] });
@@ -47,15 +52,15 @@ export function initReveals(root = document) {
       ScrollTrigger.create({
         trigger: el, start: 'top 90%', once: true,
         onEnter: () => {
-          gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out', delay, clearProps: 'clipPath' });
-          gsap.to(ph, { scale: 1, duration: 1.5, ease: 'expo.out', delay, clearProps: 'transform' });
+          gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1 * sp, ease: 'expo.out', delay, clearProps: 'clipPath' });
+          gsap.to(ph, { scale: 1, duration: 1.5 * sp, ease: 'expo.out', delay, onComplete: () => unset([ph], TF) });
         },
       });
       return;
     }
     const k = KINDS[kind] || KINDS.rise;
     gsap.set(el, k.from);
-    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(el, { ...k.to, delay, clearProps: kind === 'growUp' ? 'transform' : 'transform,opacity,visibility' }) });
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => gsap.to(el, { ...k.to, duration: k.to.duration * sp, delay, onComplete: () => unset([el], kind === 'growUp' ? TF : TF_FADE) }) });
   });
 
   // Paragraph lines: words are grouped by the line they sit on and each line rises out of its own mask.
@@ -72,9 +77,9 @@ export function initReveals(root = document) {
         words.forEach((w) => {
           const t = Math.round(w.parentElement.offsetTop);
           if (t !== top) { top = t; line += 1; }
-          gsap.to(w, { yPercent: 0, duration: 1, ease: 'expo.out', delay: Math.min(line, 8) * 0.07, clearProps: 'transform' });
+          gsap.to(w, { yPercent: 0, duration: 1, ease: 'expo.out', delay: Math.min(line, 8) * 0.07 });
         });
-        gsap.delayedCall(1.05 + Math.min(line, 8) * 0.07, () => el.classList.add('is-revealed'));
+        gsap.delayedCall(1.05 + Math.min(line, 8) * 0.07, () => { unset(words, TF); el.classList.add('is-revealed'); });
       },
     });
   });
